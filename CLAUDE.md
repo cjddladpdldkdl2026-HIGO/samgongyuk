@@ -33,7 +33,7 @@
 | `study.js` | ☰ 📋 진료 차트(회원, 예전 이름 내 약점 분석 · my 전력분석 노트) · 회원 활동·문항 분석(관리자, 메뉴 없이 🗂 관리자 전력 분석 자료 아래쪽에 붙음: `window.StudyAdmin`). 게임은 문제마다 `SamAuth.answer({ game, item, cat, ok, mode })` 로 기록 (`supabase/answers.sql`). 기출 단원은 `games/LongDrive/units.js` (자동 분류, 검수 필요) |
 | `game-menu.js` | 게임 ⏸ 메뉴 · 일시정지 · 저장하고 나가기 · 이어하기 (`GameMenu.mount`) |
 | `sheets.js` · `sheets/` | 구글 시트 연결 |
-| `supabase/*.sql` | DB 구조 (동아리 Supabase 프로젝트 `ptlhjxtvwcoyrhemimjw`). 실행 순서: `schema.sql` → `game_saves.sql` → `ops.sql` → `answers.sql` |
+| `supabase/*.sql` | DB 구조 (동아리 Supabase 프로젝트 `ptlhjxtvwcoyrhemimjw`). 실행 순서: `schema.sql` → `game_saves.sql` → `ops.sql` → `answers.sql` → `insight.sql`(기기 종류 · 끝까지 한 판) |
 | `games/DdanDdan` · `games/Vertebral_Wizard` · `너에게닿기를.html` · `HIGO_뼈게임_사이트판.html` | 게임 4개 |
 
 배포: GitHub `cjddladpdldkdl2026-HIGO/samgongyuk` 의 main 에 push → Vercel 자동 배포 (약 30초).

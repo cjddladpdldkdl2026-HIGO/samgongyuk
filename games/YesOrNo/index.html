@@ -714,6 +714,7 @@ function finish(clear) {
   if (clear && acc === 100 && L.total >= 5) { bonus = CASH_PERFECT; giveCash(bonus); }
   if (clear) touchStreak();
   save();
+  try { if (clear && window.SamAuth && SamAuth.endPlay) SamAuth.endPlay("yesno"); } catch (e) { /* 관리자 '끝까지 한 비율' (supabase/insight.sql) */ }
   if (clear) sfx.done(); else sfx.wrong();
   $("endWiz").src = dinoSrc(clear ? (acc >= 70 ? "b5" : "c1") : "a3");
   $("endWiz").className = "wiz dino " + (clear ? "happy" : "sad");

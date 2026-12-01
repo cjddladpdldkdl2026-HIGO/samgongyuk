@@ -124,6 +124,16 @@
       : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
     let play = null;   // 지금 하는 판 { game, id } — 게임이 바뀌거나 record() 로 끝나면 새 번호
     A._endPlay = (game) => { const id = play && (!game || play.game === game) ? play.id : null; play = null; return id; };
+    // 랭킹 기록(record)이 없는 게임이 한 판을 끝까지 했을 때 — 관리자 '끝까지 한 비율'에 세요 (supabase/insight.sql)
+    A.endPlay = async (game) => {
+      try {
+        const id = A._endPlay(game);
+        if (!id) return;
+        await A.ready;
+        if (!A.profile) return;
+        await sb.rpc('log_play_end', { p_play: id, p_game: String(game || '').slice(0, 30) });   // 아직 insight.sql 전이면 조용히 실패
+      } catch { /* 기록 실패해도 게임은 그대로 */ }
+    };
     async function flush() {
       clearTimeout(timer); timer = 0;
       if (stop || !buf.length) return;
@@ -219,13 +229,27 @@
     try { path = decodeURIComponent(path); } catch { /* keep */ }
     const raw = (/\/games\/([^/]+)/.exec(path) || /([^/]*?)(?:\.html)?$/.exec(path) || [])[1] || '';
     const page = (PAGE_KO[raw] || raw || 'hub').slice(0, 60);
-    let stop = false, last = 0;
+    // 기기 종류 한 낱말만 (휴대폰 · 태블릿 · PC) — 폰으로 많이 하는 게임부터 터치 조작을 고치려고 (supabase/insight.sql)
+    const device = (() => {
+      try {
+        const coarse = matchMedia('(pointer: coarse)').matches, short = Math.min(screen.width, screen.height);
+        if (/iPad|Tablet/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))) return 'tablet';
+        if (coarse && short < 600) return 'phone';
+        if (coarse) return 'tablet';
+        return 'pc';
+      } catch { return ''; }
+    })();
+    let stop = false, last = 0, withDevice = true;
     const ping = async () => {
       if (stop || A.guest || document.visibilityState === 'hidden' || Date.now() - last < 50000) return;   // 게스트는 접속자 통계에서 빼요
       last = Date.now();
       try {
         await A.ready;
-        const { error } = await sb.rpc('ops_ping', { p_sid: sid, p_page: page });
+        let { error } = await sb.rpc('ops_ping', withDevice ? { p_sid: sid, p_page: page, p_device: device } : { p_sid: sid, p_page: page });
+        if (error && withDevice && (error.code === 'PGRST202' || error.code === '42883')) {   // insight.sql 을 아직 안 돌림 → 예전 방식으로
+          withDevice = false;
+          ({ error } = await sb.rpc('ops_ping', { p_sid: sid, p_page: page }));
+        }
         if (error && (error.code === 'PGRST202' || error.code === '42883')) stop = true;   // 함수가 아직 없음
       } catch { /* offline */ }
     };

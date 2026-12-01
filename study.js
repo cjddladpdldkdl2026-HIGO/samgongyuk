@@ -347,6 +347,27 @@
           rpc('admin_plays', { p_days: A.days })]);
       }
       catch (e) { return '<hr class="st-sep">' + (MISSING(e) ? '<p class="empty2">회원별 활동 · 문항 분석은 Supabase 에서 <b>supabase/answers.sql</b> 을 한 번 실행하면 여기에 이어서 보여요.</p>' : `<p class="empty2">${esc(K.KO_ERR(e))}</p>`); }
+      // 기기별 (supabase/insight.sql) — 아직 안 돌렸으면 안내만
+      let dev = null, devErr = null;
+      try { dev = await rpc('admin_devices', { p_days: A.days }); } catch (e) { devErr = e; }
+      const DEV = { phone: '📱 휴대폰', tablet: '📟 태블릿', pc: '💻 PC' };
+      const devHtml = (() => {
+        if (devErr) return MISSING(devErr) ? '<p class="empty2">기기별 분석은 Supabase 에서 <b>supabase/insight.sql</b> 을 한 번 실행하면 그때부터 쌓여요.</p>' : `<p class="empty2">${esc(K.KO_ERR(devErr))}</p>`;
+        const bd = dev.by_device || [], tot = bd.reduce((s, x) => s + x.n, 0);
+        if (!tot) return '<p class="empty2">아직 기록이 없어요. (insight.sql 을 실행한 뒤 열린 창부터, 창을 닫고 10분 뒤에 쌓여요)</p>';
+        const mx = Math.max(1, ...bd.map(x => x.n));
+        const rows = (dev.by_page || []).slice(0, 10).map(pg2 => {
+          const ph = pct(pg2.phone, pg2.total);
+          return `<tr><td>${esc(pg2.page || '?')}</td><td class="num">${n(pg2.total)}</td><td class="num">${n(pg2.phone)}</td><td class="num">${n(pg2.tablet)}</td><td class="num">${n(pg2.pc)}</td>
+            <td class="num"><span class="st-pill ${ph >= 50 ? 'low' : ph >= 25 ? 'mid' : 'good'}">${ph}%</span></td>
+            <td class="num">${pg2.phone_min == null ? '-' : `${pg2.phone_min}분`}</td><td class="num">${pg2.pc_min == null ? '-' : `${pg2.pc_min}분`}</td></tr>`;
+        }).join('');
+        return `<div class="two"><div><div class="bars2">${bd.map(x => outBar(DEV[x.device] || x.device, x.n / mx * 100, `${pct(x.n, tot)}%`, `${n(x.n)}번 · 회원 ${n(x.members)}명 · 가운데 ${x.median_min}분`)).join('')}</div>
+            ${dev.unknown ? `<p class="note">기기 정보가 없는 예전 기록 ${n(dev.unknown)}번은 빼고 셌어요.</p>` : ''}</div>
+          <div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>화면</th><th class="num">전체</th><th class="num">폰</th><th class="num">태블릿</th><th class="num">PC</th>
+            <th class="num">폰 비율</th><th class="num">폰 평균</th><th class="num">PC 평균</th></tr></thead><tbody>${rows}</tbody></table></div>
+            <p class="note">폰 비율이 높은데 폰 평균 머문 시간이 PC보다 짧은 게임 = 터치 조작부터 고칠 곳</p></div></div>`;
+      })();
 
       // 요일 × 시간 표
       const heat = Array.from({ length: 7 }, () => Array(24).fill(0));
@@ -423,6 +444,9 @@
               return outBar(esc(pg2.page || '?'), pg2.avg_min / mx * 100, `${pg2.avg_min}분`, `${n(pg2.n)}번`); }).join('')
               || '<p class="empty2">아직 기록이 없어요.</p>'}</div></div>
         </div>
+
+        <h3>📱 기기별 (휴대폰 · 태블릿 · PC)</h3>
+        ${devHtml}
 
         <h3>🏁 게임별 끝까지 한 비율 · 어디서 그만두나</h3>
         ${playsHtml}
