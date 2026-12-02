@@ -625,6 +625,7 @@
     <a href="#" class="active">홈</a>
     <a href="#row-game">게임</a>
     <a href="#row-quiz">문제풀기</a>
+    <a href="#row-pres">발표</a>
     <a href="#row-soon">공개 예정</a>
   </nav>
   <button class="rank-btn" id="rankBtn" aria-controls="rankPanel" aria-expanded="false">🏆 랭킹</button>
@@ -718,7 +719,7 @@
 /* ============================================================
    ✏️ 여기만 고치면 됩니다!
    새 게임/앱을 만들면 아래 목록에 { ... } 하나를 추가하세요.
-   - category : "game" | "quiz"(문제풀기 줄) | "tool" | "soon"
+   - category : "game" | "quiz"(문제풀기 줄) | "pres"(발표 줄) | "tool" | "soon"
    - url      : 실행할 주소 (같은 폴더의 html 파일이면 "games/근육퀴즈.html" 처럼)
    - glow     : 카드의 네온 색 (예: "#ff2e88" 분홍, "#2de2e6" 청록, "#9b5cff" 보라, "#fde74c" 노랑)
    - thumb    : 카드·배너에 보일 게임 화면 사진 (thumbs 폴더에 넣고 경로 적기, 없으면 이모지로 표시)
@@ -853,16 +854,31 @@ const APPS = [
     category: "soon",
     thumb: "thumbs/yesno.jpg",   // 1학년 게임 첫 화면 (공개 예정 카드라 회색으로 보여요)
     desc: "2학년 · 3학년 문제 추가 예정"
+  },
+  {
+    title: "기량을 펼치는 중입니다",
+    emoji: "🎤",
+    category: "pres",
+    tag: "3D 발표",
+    year: "2026",
+    who: "PTX+AI · 삼공육",
+    desc: "삼공육 콘텐츠 기획서를 3D 발표로! 슬라이드 17장이 둥근 탑처럼 떠 있고, ← → 키나 화면을 밀어서 넘겨요. O 키를 누르면 전체 보기.",
+    url: "presentation/index.html",
+    glow: "#ff3d8b",
+    thumb: "thumbs/presentation.jpg",   // 발표 표지 (2026-12-02)
+    hero: "thumbs/presentation.jpg",
+    facts: [["17", "슬라이드"], ["3D", "날아가는 화면"], ["5종", "게임 소개"]]
   }
 ];
 
 const ROWS = [
   { id: "row-game", key: "game", eyebrow: "01 · Games", title: "우리가 만든 게임" },
   { id: "row-quiz", key: "quiz", eyebrow: "02 · Quiz", title: "뼈/근육 문제 풀어보기", sub: "문제를 풀어 캐쉬를 얻고 게임에서 아이템 사용에 이용하세요!" },
-  { id: "row-soon", key: "soon", eyebrow: "03 · Coming soon", title: "공개 예정" }
+  { id: "row-pres", key: "pres", eyebrow: "03 · Presentation", title: "기량을 펼치는 중입니다", sub: "삼공육을 소개하는 3D 발표예요. 눌러서 바로 넘겨 보세요!" },
+  { id: "row-soon", key: "soon", eyebrow: "04 · Coming soon", title: "공개 예정" }
 ];
 const SITE_URL = "https://samgongyuk.vercel.app/";   // 공개 사이트 주소 (Vercel, 동아리 계정)
-const CAT_KO = { game: "게임", quiz: "문제풀기", tool: "학습 도구", soon: "공개 예정" };
+const CAT_KO = { game: "게임", quiz: "문제풀기", pres: "발표", tool: "학습 도구", soon: "공개 예정" };
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1094,7 +1110,7 @@ function renderRows(filter = "") {
     if (!items.length) track.innerHTML = `<div class="empty">아직 없어요. 곧 추가될 예정!</div>`;
     items.forEach((a, i) => {
       const c = document.createElement("button");
-      const num = `${r.key === "soon" ? "Soon" : "Stage"} ${String(i + 1).padStart(2, "0")}`;
+      const num = `${r.key === "soon" ? "Soon" : r.key === "pres" ? "Deck" : "Stage"} ${String(i + 1).padStart(2, "0")}`;
       c.className = "card" + (a.category === "soon" ? " soon" : "") + (a.imageOnly ? " img-only" : "");
       if (a.imageOnly) c.setAttribute("aria-label", a.title);
       c.style.setProperty("--c", glow(a));

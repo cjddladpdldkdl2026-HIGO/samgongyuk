@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 삼공육 3D 발표 "기량을 펼치는 중입니다" — 허브 03 · Presentation 줄. 원본: 콘텐츠기획서_물리치료_박수빈(최종).pdf -->
+<title>기량을 펼치는 중입니다 · 삼공육</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 레이아웃: 해부학 게임 연구실 — 슬라이드 17장이 둥근 탑처럼 공중에 떠 있고, 카메라가 한 장씩 날아가 멈춰요.
+   한 가지 세계(어두운 네온 아케이드, 삼공육 사이트와 같은 색)로만 그려요. */
+:root {
+  --void: #0c0816;          /* 우주 같은 바탕 */
+  --panel: #17102a;         /* 슬라이드 판 */
+  --panel-2: #21173a;       /* 판 안의 칸 */
+  --ink: #f2ecff;           /* 글자 */
+  --ink-dim: #b3a6d3;       /* 흐린 글자 */
+  --line: #3a2c5c;          /* 테두리 */
+  --pink: #ff3d8b;          /* 삼공육 분홍 (강조) */
+  --cyan: #3ee6ff;          /* 보조 네온 */
+  --gold: #ffd36b;          /* 숫자 · 별 */
+  --ok: #5cf0a6;
+  --no: #ff6b7d;
+  --f-display: "Black Han Sans", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Consolas", monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--void); color: var(--ink); font-family: var(--f-body); overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+/* ── 3D 무대 ── */
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#viewport { position: fixed; inset: 0; perspective: 1500px; perspective-origin: 50% 50%; overflow: hidden; }
+#scaler { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+#cam { transform-style: preserve-3d; }
+#cam.dip { animation: dip 1.15s cubic-bezier(.45, 0, .2, 1); }
+@keyframes dip { 0% { transform: translateZ(0); } 45% { transform: translateZ(-1500px); } 100% { transform: translateZ(0); } }
+#world { transform-style: preserve-3d; transition: transform 1.15s cubic-bezier(.6, .02, .2, 1); }
+.ring { position: absolute; border-radius: 50%; transform-style: preserve-3d; pointer-events: none; }
+.ring.r1 { border: 2px dashed rgba(62, 230, 255, .22); }
+.ring.r2 { border: 1px solid rgba(255, 61, 139, .18); }
+
+/* ── 슬라이드 판 (1280 × 720) ── */
+.panel {
+  position: absolute; left: -640px; top: -360px; width: 1280px; height: 720px;
+  padding: 58px 72px 52px; display: flex; flex-direction: column; gap: 22px;
+  background: linear-gradient(165deg, #1d1433 0%, var(--panel) 55%, #110b20 100%);
+  border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: 0 0 0 1px rgba(255, 61, 139, .06), 0 30px 120px rgba(0, 0, 0, .55);
+  opacity: .32; transition: opacity .6s, box-shadow .6s; cursor: pointer; overflow: hidden;
+}
+.panel.on { opacity: 1; cursor: default; box-shadow: 0 0 0 1px rgba(255, 61, 139, .35), 0 0 90px rgba(255, 61, 139, .16), 0 30px 120px rgba(0, 0, 0, .6); }
+body.over .panel { opacity: .92; cursor: pointer; }
+.panel::after { /* 판 위쪽 모서리의 가는 네온 줄 */
+  content: ""; position: absolute; left: 72px; right: 72px; top: 0; height: 2px;
+  background: linear-gradient(90deg, var(--pink), var(--cyan) 70%, transparent); opacity: .7;
+}
+.eyebrow { font-family: var(--f-mono); font-size: 17px; letter-spacing: .14em; color: var(--cyan); text-transform: uppercase; display: flex; gap: 14px; align-items: center; }
+.eyebrow b { color: var(--pink); font-weight: 700; }
+h2 { font-family: var(--f-display); font-weight: 400; font-size: 58px; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
+h2 small { display: block; font-family: var(--f-body); font-weight: 500; font-size: 23px; color: var(--ink-dim); margin-top: 10px; letter-spacing: 0; }
+p, li { font-size: 22px; line-height: 1.55; }
+.dim { color: var(--ink-dim); }
+.hl { color: var(--pink); font-weight: 700; }
+.hc { color: var(--cyan); font-weight: 700; }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; color: var(--gold); }
+.foot { margin-top: auto; display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 14px; color: #6f6290; letter-spacing: .08em; }
+
+/* 표지 */
+.cover { padding: 0; flex-direction: row; gap: 0; }
+.cover .left { flex: 0 0 560px; padding: 70px 64px 56px; display: flex; flex-direction: column; gap: 24px; position: relative; z-index: 1; }
+.cover .art { position: absolute; inset: 0 0 0 500px; background: url(cover-art.webp) center 20%/cover no-repeat; }
+.cover .art::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--panel) 0%, rgba(23, 16, 42, .6) 18%, rgba(23, 16, 42, 0) 45%); }
+.logo { font-family: var(--f-display); font-size: 150px; line-height: .9; color: var(--pink); text-shadow: 0 0 30px rgba(255, 61, 139, .55), 4px 4px 0 #3b0f2a; }
+.cover .msg { font-family: var(--f-display); font-size: 36px; line-height: 1.25; }
+.team { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); font-size: 18px; }
+.chip.p { border-color: rgba(255, 61, 139, .6); color: #ffd0e2; }
+.chip.c { border-color: rgba(62, 230, 255, .55); color: #c9f7ff; }
+
+/* 이야기 */
+.story { display: grid; grid-template-columns: 1.35fr 1fr; gap: 44px; flex: 1; min-height: 0; }
+.story blockquote { font-size: 25px; line-height: 1.7; color: var(--ink); border-left: 3px solid var(--pink); padding-left: 26px; }
+.story blockquote em { font-style: normal; font-family: var(--f-mono); color: var(--cyan); }
+.turn { align-self: center; display: flex; flex-direction: column; gap: 18px; }
+.turn .from, .turn .to { padding: 22px 26px; border-radius: 14px; font-size: 24px; line-height: 1.45; }
+.turn .from { background: var(--panel-2); color: var(--ink-dim); text-decoration: line-through; text-decoration-color: rgba(255, 107, 125, .6); }
+.turn .to { background: rgba(255, 61, 139, .12); border: 1px solid rgba(255, 61, 139, .5); font-weight: 700; }
+.turn .arrow { font-family: var(--f-mono); color: var(--pink); text-align: center; font-size: 26px; }
+
+/* 6가지 방법 */
+.six { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.six div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.six b { font-family: var(--f-display); font-weight: 400; font-size: 30px; color: var(--pink); }
+.six div:nth-child(even) b { color: var(--cyan); }
+.six span { font-size: 19px; line-height: 1.45; color: var(--ink-dim); }
+.tgt { display: grid; grid-template-columns: 150px 1fr; gap: 10px 20px; font-size: 20px; align-items: baseline; }
+.tgt dt { font-family: var(--f-mono); color: var(--cyan); font-size: 16px; letter-spacing: .1em; }
+
+/* 게임 5종 목록 */
+.games { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.games .row { display: grid; grid-template-columns: 56px 1.35fr 1fr 1.6fr; gap: 18px; align-items: center; padding: 13px 20px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; font-size: 21px; }
+.games .row.head { background: transparent; border: 0; padding: 0 20px; font-family: var(--f-mono); font-size: 14px; letter-spacing: .12em; color: #8b7db0; }
+.games .n { font-family: var(--f-mono); color: var(--pink); font-size: 20px; }
+.games .t { font-weight: 900; }
+.games .g { color: var(--cyan); font-size: 19px; }
+
+/* 게임 한 장 */
+.game { display: grid; grid-template-columns: 1.22fr 1fr; gap: 36px; flex: 1; min-height: 0; }
+.shot { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #000; align-self: start; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot.two { background: none; border: 0; display: grid; gap: 12px; }
+.shot.two img { border-radius: 12px; border: 1px solid var(--line); }
+.cap { font-size: 16px; color: var(--ink-dim); line-height: 1.45; margin-top: 10px; }
+.info { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.info .lead { font-size: 22px; line-height: 1.5; }
+.info ol { list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: s; }
+.info ol li { counter-increment: s; font-size: 19px; line-height: 1.45; padding-left: 38px; position: relative; }
+.info ol li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--pink); color: #2a0716; font-family: var(--f-mono); font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+.kv { display: grid; grid-template-columns: 92px 1fr; gap: 8px 14px; font-size: 18px; line-height: 1.45; padding-top: 4px; border-top: 1px dashed var(--line); }
+.kv dt { font-family: var(--f-mono); font-size: 14px; letter-spacing: .1em; color: var(--cyan); padding-top: 3px; }
+.tag { display: inline-block; font-family: var(--f-mono); font-size: 15px; padding: 4px 12px; border-radius: 6px; background: rgba(62, 230, 255, .12); color: var(--cyan); border: 1px solid rgba(62, 230, 255, .35); letter-spacing: .06em; }
+
+/* 시스템 슬라이드 */
+.sys { display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; flex: 1; min-height: 0; }
+.sys .shot { max-height: 520px; }
+.sys .shot img { object-fit: cover; object-position: top; max-height: 520px; }
+.items { display: flex; flex-direction: column; gap: 12px; }
+.items div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+.items b { display: block; font-size: 19px; color: var(--cyan); margin-bottom: 4px; }
+.items span { font-size: 18px; line-height: 1.5; color: var(--ink); }
+
+/* 차별성 표 */
+.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 18px; }
+.cmp th, .cmp td { padding: 9px 14px; text-align: center; border-bottom: 1px solid var(--line); }
+.cmp th { font-family: var(--f-mono); font-weight: 500; font-size: 14px; letter-spacing: .08em; color: #8b7db0; }
+.cmp td:first-child, .cmp th:first-child { text-align: left; color: var(--ink); font-weight: 700; }
+.cmp .us { background: rgba(255, 61, 139, .10); color: #ffd0e2; font-weight: 700; }
+.cmp th.us { color: var(--pink); font-size: 16px; }
+.y { color: var(--ok); } .x { color: var(--no); } .m { color: var(--gold); }
+
+/* 일정 */
+.tl { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; position: relative; margin-block: auto; align-content: start; }
+.tl::before { content: ""; position: absolute; left: 0; right: 0; top: 17px; height: 2px; background: linear-gradient(90deg, var(--ok), var(--pink) 30%, var(--cyan)); }
+.tl div { position: relative; padding-top: 44px; display: flex; flex-direction: column; gap: 8px; }
+.tl div::before { content: ""; position: absolute; top: 9px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--void); border: 3px solid var(--pink); }
+.tl div.done::before { background: var(--ok); border-color: var(--ok); }
+.tl b { font-family: var(--f-display); font-weight: 400; font-size: 24px; }
+.tl .when { font-family: var(--f-mono); font-size: 14px; color: var(--cyan); }
+.tl span { font-size: 16px; line-height: 1.5; color: var(--ink-dim); }
+
+/* 기대 효과 · 측정 */
+.eff { display: grid; grid-template-columns: 1fr 1.15fr; gap: 36px; flex: 1; min-height: 0; align-items: center; }
+.who { display: flex; flex-direction: column; gap: 12px; }
+.who div { display: grid; grid-template-columns: 70px 1fr; gap: 14px; align-items: start; }
+.who b { font-family: var(--f-display); font-weight: 400; font-size: 24px; color: var(--pink); }
+.who ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.who li { font-size: 17px; line-height: 1.45; }
+.meas { width: 100%; border-collapse: collapse; font-size: 16px; }
+.meas th { text-align: left; font-family: var(--f-mono); font-size: 13px; letter-spacing: .1em; color: #8b7db0; font-weight: 500; padding: 0 10px 8px; }
+.meas td { padding: 10px; border-top: 1px solid var(--line); line-height: 1.45; vertical-align: top; }
+.meas td:first-child { color: var(--cyan); font-weight: 700; white-space: nowrap; }
+.meas td:last-child { color: var(--gold); font-family: var(--f-mono); font-size: 14px; white-space: nowrap; }
+
+/* 마지막 */
+.end { align-items: center; justify-content: center; text-align: center; gap: 26px; }
+.end .logo { font-size: 170px; }
+.end .url { font-family: var(--f-mono); font-size: 30px; color: var(--cyan); letter-spacing: .04em; }
+.end .verbs { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.end .verbs span { font-family: var(--f-display); font-size: 34px; padding: 6px 22px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); }
+
+
+/* 공통: 제목은 모든 장에서 같은 자리(왼쪽 위), 그 아래 그림 | 설명 을 같은 가운데 줄에 */
+.head { display: flex; flex-direction: column; gap: 10px; }
+.head h2 { font-size: 50px; }
+.split { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; align-items: center; flex: 1; min-height: 0; }
+.frame { position: relative; aspect-ratio: 16 / 9; width: 100%; border-radius: 14px; overflow: hidden; background: #000;
+  border: 1px solid var(--line); box-shadow: 0 0 0 6px rgba(255, 255, 255, .025), 0 24px 60px rgba(0, 0, 0, .55); }
+.frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.frame.top img { object-position: top center; }
+.frame.r43 { aspect-ratio: 16 / 10; }
+.pip { position: absolute; right: 14px; bottom: 14px; width: 40%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+  border: 2px solid var(--pink); box-shadow: 0 12px 30px rgba(0, 0, 0, .65); }
+.pip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pip small { position: absolute; left: 8px; top: 6px; font: 700 12px var(--f-mono); color: #fff; background: rgba(255, 61, 139, .9); padding: 2px 7px; border-radius: 4px; }
+.fig { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fig .cap { margin: 0; }
+.info { justify-content: center; }
+.info .lead { font-size: 21px; }
+.split .info ol li { font-size: 18px; }
+.split .items span { font-size: 17px; }
+
+/* ── 화면 위 조작 막대 ── */
+.hud { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.btn { font: 600 15px var(--f-body); color: var(--ink); background: rgba(23, 16, 42, .85); border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; cursor: pointer; backdrop-filter: blur(6px); }
+.btn:hover { border-color: var(--pink); }
+.btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.btn.round { width: 42px; height: 42px; padding: 0; display: grid; place-items: center; font-size: 18px; }
+.btn[aria-pressed="true"] { background: var(--pink); color: #2a0716; border-color: var(--pink); }
+#count { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 15px; color: var(--ink-dim); min-width: 70px; text-align: center; background: rgba(12, 8, 22, .7); padding: 9px 12px; border-radius: 999px; }
+#bar { position: fixed; left: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--pink), var(--cyan)); z-index: 6; transition: width .8s; top: env(safe-area-inset-top, 0px); }
+.keys { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 5; font: 500 13px var(--f-mono); color: #7c6ea3; letter-spacing: .06em; }
+.brand { text-decoration: none; position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); z-index: 5; font-family: var(--f-display); font-size: 22px; color: var(--pink); }
+@media (max-width: 640px) { .keys { display: none; } }
+@media (prefers-reduced-motion: reduce) { #world { transition-duration: .01s; } #cam.dip { animation: none; } }
+</style>
+
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<a class="brand" href="../highgo.html" title="삼공육 허브로">← 삼공육</a>
+<div class="keys">← → 넘기기 · O 전체 보기</div>
+<div id="bar"></div>
+
+<div id="viewport">
+  <div id="scaler">
+    <div id="cam">
+      <div id="world">
+
+<!-- 0 표지 -->
+<section class="panel cover" data-title="표지">
+  <div class="left">
+    <div class="eyebrow"><b>콘텐츠 기획서</b> 청암대학교 물리치료과</div>
+    <div class="logo">삼공육</div>
+    <div class="msg">해부학 · 국가시험 공부를<br>게임으로 익히는<br><span class="hl">웹 게임 5종</span></div>
+    <p class="dim" style="font-size:19px">외치고, 쏘고, 풀고, 기록으로 돌아보며 익힌다</p>
+    <div class="team"><span class="chip p">박수빈</span><span class="chip c">정동현</span><span class="chip c">이성찬</span></div>
+    <div class="foot" style="margin-top:auto"><span>samgongyuk.vercel.app</span><span>웹 게임 + 학습 데이터 관리</span></div>
+  </div>
+  <div class="art" role="img" aria-label="삼공육 첫 화면 그림"></div>
+</section>
+
+<!-- 1 기획 배경 -->
+<section class="panel" data-title="기획 배경">
+  <div class="eyebrow"><b>기획 배경</b> 학생 A 이야기</div>
+  <h2>공부를 안 한 게 아니라,<br>꺼내 쓰는 연습을 못 했을 뿐</h2>
+  <div class="story">
+    <blockquote>새벽까지 해부학 책을 붙잡고 <em>Supraspinous fossa</em>를 수십 번 써 내려간 학생 A. 다음 날 실습에서 "여기가 어디죠?"라는 질문에 뼈 위의 그 자리는 떠오르지 않고, 영어 용어는 입 밖으로 나오지 않았다. 그리고 무엇을 모르는지조차 알 수 없었다.</blockquote>
+    <div class="turn">
+      <div class="from">눈으로 외우는 공부</div>
+      <div class="arrow">↓</div>
+      <div class="to">직접 말하고, 쏘고, 풀고,<br>기록으로 돌아보는 공부</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 기획 목적 -->
+<section class="panel" data-title="기획 목적">
+  <div class="head"><div class="eyebrow"><b>기획 목적</b> 타깃과 핵심 메시지</div><h2>A의 공부 방식을 바꾸는 6가지 방법</h2></div>
+  <div class="six">
+    <div><b>외치며</b><span>영어 용어를 소리 내어 말하며 발음까지 기억</span></div>
+    <div><b>쏘며</b><span>3D 뼈 위를 조준해 근육 · 랜드마크 위치를 기억</span></div>
+    <div><b>풀며</b><span>해부학 문제를 게임 보상(캐쉬)과 연결해 끝까지 반복</span></div>
+    <div><b>바로 확인</b><span>즉각 피드백과 복습 목록으로 틀린 것만 다시</span></div>
+    <div><b>기록으로</b><span>모든 풀이가 진료 차트에 쌓여 강점 · 약점 · 오늘 할 복습을 한눈에</span></div>
+    <div><b>함께</b><span>랭킹 · 대결로 동기와 겨루며 태블릿 · 모바일로 꾸준히</span></div>
+  </div>
+  <dl class="tgt">
+    <dt>타깃</dt><dd>해부학 · 신경해부학 · 운동학 · 생리학을 배우고 국가시험을 준비하는 물리치료과 학생</dd>
+    <dt>핵심 메시지</dt><dd><span class="hl">해부학 · 국가시험 공부를 게임으로</span> — 외치고, 쏘고, 풀고, 기록으로 돌아보며 익힌다</dd>
+  </dl>
+</section>
+
+<!-- 3 콘텐츠 소개 -->
+<section class="panel" data-title="콘텐츠 소개">
+  <div class="eyebrow"><b>1</b> 콘텐츠 소개</div>
+  <h2>설치 없이 브라우저로, 기록은 한 계정에<small>PC · 스마트폰 어디서든 · 로그인하면 모든 게임의 기록이 한 계정에 모여요</small></h2>
+  <div class="games">
+    <div class="row head"><span>#</span><span>게임</span><span>장르</span><span>학습 내용</span></div>
+    <div class="row"><span class="n">1-1</span><span class="t">사랑하는 그대에게 기대세요<br><span class="dim" style="font-weight:500;font-size:17px">+ 말해 YES OR NO</span></span><span class="g">3D 골프 + 문제 풀이</span><span>뼈대계 그림 <span class="num">16</span>장 · 근육 <span class="num">100</span>개</span></div>
+    <div class="row"><span class="n">1-2</span><span class="t">너에게 닿기를</span><span class="g">3D 사격 퀴즈</span><span>근육 <span class="num">32</span>개 이는곳 · 닿는곳</span></div>
+    <div class="row"><span class="n">1-3</span><span class="t">뭐라구요!? 안들려요</span><span class="g">턴제 RPG + 음성 인식</span><span>해부학 영어 용어 <span class="num">106</span>개</span></div>
+    <div class="row"><span class="n">1-4</span><span class="t">딴딴/딴</span><span class="g">리듬 + 음성</span><span>해부학 영어 용어 <span class="num">405</span>개</span></div>
+    <div class="row"><span class="n">1-5</span><span class="t">LandMark</span><span class="g">3D 에임 · 2인 대결</span><span>뼈 랜드마크 약 <span class="num">45</span>개</span></div>
+  </div>
+</section>
+
+<!-- 4 골프 -->
+<section class="panel" data-title="사랑하는 그대에게 기대세요">
+  <div class="head"><div class="eyebrow"><b>1-1</b> 3D 골프 + 문제 풀이</div><h2>사랑하는 그대에게 기대세요</h2></div>
+  <div class="split">
+    <div class="fig"><div class="frame"><img src="golf.webp" alt="청암대 광고판이 있는 3D 골프 연습장"><div class="pip"><img src="yesno.webp" alt="말해 YES OR NO 문제 풀이 화면"><small>YES OR NO</small></div></div><p class="cap">골프 연습장 · 오른쪽 아래는 캐쉬를 버는 말해 YES OR NO 문제 화면</p></div>
+    <div class="info">
+      <p class="lead">문제를 풀어 번 <span class="hl">공용 캐쉬</span>로 장비를 사고, 동기들과 골프 비거리를 겨뤄요.</p>
+      <ol><li>말해 YES OR NO 문제로 캐쉬 벌기 (정답 +20 · 3연속 보너스 · 만점 +50)</li><li>상점에서 골프채 · 공 · 파워를 사고 캐릭터 고르기</li><li>3번 탭 스윙 → 숲 · 바다 · 하늘 · 우주 · 네온(5000m), 회원 랭킹 TOP 10</li></ol>
+      <dl class="kv"><dt>학습</dt><dd>뼈대계 그림 <span class="num">16</span>장 · 근육 <span class="num">100</span>개 (근육은 3D 해부 모델에 위치 표시)</dd></dl>
+    </div>
+  </div>
+</section>
+
+<!-- 5 너에게 닿기를 -->
+<section class="panel" data-title="너에게 닿기를">
+  <div class="head"><div class="eyebrow"><b>1-2</b> 3D 사격 퀴즈</div><h2>너에게 닿기를</h2></div>
+  <div class="split">
+    <div class="fig"><div class="frame"><img src="reach.webp" alt="위팔뼈 위 여러 과녁 중 정답을 쏘는 화면"></div><p class="cap">위팔세갈래근 가쪽갈래의 이는곳을 묻고, 뼈 위 여러 과녁 중 정답을 쏜다</p></div>
+    <div class="info">
+      <p class="lead">근육의 <span class="hc">이는곳 → 닿는곳</span>을 글자가 아닌 <span class="hl">뼈 위의 자리</span>로 기억해요.</p>
+      <ol><li>부위와 난이도 고르기 (과녁 시간 9 · 7 · 5초, 가짜 과녁 2 · 4 · 4개)</li><li>한 판에 근육 4개, 이는곳 → 닿는곳 순서로 조준해 쏘기</li><li>빨리 맞힐수록 높은 점수 + 콤보, 별 0~3개, 도감 복습</li></ol>
+      <dl class="kv"><dt>학습</dt><dd>4부위 근육 <span class="num">32</span>개의 이는곳 · 닿는곳 · 작용 · 신경 (6판 신용어)</dd></dl>
+    </div>
+  </div>
+</section>
+
+<!-- 6 뭐라구요 -->
+<section class="panel" data-title="뭐라구요!? 안들려요">
+  <div class="head"><div class="eyebrow"><b>1-3</b> 턴제 RPG + 음성 인식</div><h2>뭐라구요!? 안들려요</h2></div>
+  <div class="split">
+    <div class="fig"><div class="frame"><img src="wizard.webp" alt="보스 어쓰 드래곤이 불을 뿜고 기술 4개 중 하나를 고르는 화면"></div><p class="cap">보스 EARTH DRAGON이 불을 뿜고, 아래 4가지 기술 중 하나를 골라 주문을 외친다</p></div>
+    <div class="info">
+      <p class="lead">해부학 영어 용어를 <span class="hl">마이크에 외치면</span> 주문이 발사되는 도트 RPG예요.</p>
+      <ol><li>슬라임 · 고블린 · 박쥐 3종 · 리자드맨 · 드레이크 → 보스</li><li>기술을 고르면 영어 용어가 뜨고 5초 안에 외치기 — 맞으면 공격</li><li>VICTORY → 경험치 · 레벨업(최대 10) → 다음 스테이지</li></ol>
+      <dl class="kv"><dt>학습</dt><dd>FIRE BALL 뼈 · 랜드마크 · THUNDER 몸통 근육 · SPELL 팔다리 근육 · CURE 신경로 — <span class="num">106</span>개</dd></dl>
+    </div>
+  </div>
+</section>
+
+<!-- 7 딴딴/딴 -->
+<section class="panel" data-title="딴딴/딴">
+  <div class="head"><div class="eyebrow"><b>1-4</b> 리듬 + 음성</div><h2>딴딴/딴</h2></div>
+  <div class="split">
+    <div class="fig"><div class="frame"><img src="rhythm.webp" alt="3D 해부 화면에 안쪽섬유띠가 표시된 리듬 게임 화면"></div><p class="cap">외칠 용어(medial lemniscus · 안쪽섬유띠)의 부위가 3D로 표시되고, 박자에 맞춰 외친다</p></div>
+    <div class="info">
+      <p class="lead">나레이터가 외친 용어를 <span class="hc">비트에 맞춰</span> 따라 외쳐요. 긴 용어도 노래처럼 입에 붙어요.</p>
+      <ol><li>맵 · 나레이션 목소리 · 노래(유튜브 · 내 MP3 · 기본 곡) 고르기</li><li>나레이터가 한 마디 외치면, 다음 마디에 같은 박자로 따라 외치기</li><li>완벽 300 · 좋음 150 + 콤보 → S~D 등급, "다시 연습할 용어"</li></ol>
+      <dl class="kv"><dt>학습</dt><dd>용어 <span class="num">405</span>개 · 7개 맵 (뇌 · 뇌신경, 신경로, 바닥핵, 뼈, 근육, 머리 · 얼굴)</dd></dl>
+    </div>
+  </div>
+</section>
+
+<!-- 8 LandMark -->
+<section class="panel" data-title="LandMark">
+  <div class="head"><div class="eyebrow"><b>1-5</b> 3D 에임 · 2인 대결</div><h2>LandMark</h2></div>
+  <div class="split">
+    <div class="fig"><div class="frame"><img src="landmark.webp" alt="어깨뼈 위 세 과녁 중 가시위오목을 고르는 화면"></div><p class="cap">어깨뼈에서 "Supraspinous fossa · 가시위오목"을 묻고, 세 과녁 중 진짜를 쏜다</p></div>
+    <div class="info">
+      <p class="lead">이름을 보자마자 <span class="hl">뼈 위 위치</span>가 떠오르게 하는 에임 게임이에요. 1인 또는 화면을 나눈 2인 대결.</p>
+      <ol><li>1P 또는 2P, 난이도(Easy · Medium · Hard) 고르기</li><li>랜드마크 이름이 뜨면 뼈가 돌아가고, 진짜를 조준해 쏘기</li><li>빨리 맞힐수록 높은 점수(×1 · ×1.5 · ×2), 60% 넘으면 다음 뼈로</li></ol>
+      <dl class="kv"><dt>학습</dt><dd>어깨뼈 · 위팔뼈 · 손 · 골반 · 엉치뼈 · 꼬리뼈 랜드마크 약 <span class="num">45</span>개</dd></dl>
+    </div>
+  </div>
+</section>
+
+<!-- 9 로그인 -->
+<section class="panel" data-title="학번 하나로 모든 게임 기록을">
+  <div class="head"><div class="eyebrow"><b>2-1</b> 학습 데이터 관리 · 로그인</div><h2>학번 하나로 모든 게임 기록을</h2></div>
+  <div class="split">
+    <div class="fig"><div class="frame"><img src="login.webp" alt="삼공육 첫 화면 — 학번 로그인과 게스트 버튼"></div></div>
+    <div class="info"><div class="items"><div><b>로그인 · 회원가입</b><span>학번(숫자 7자리)과 비밀번호. 점수 · 풀이 기록 · 캐쉬가 한 계정에 모여요</span></div><div><b>게스트 모드</b><span>가입 없이 둘러보기. 기록 · 통계에 남지 않아 학생 데이터가 섞이지 않아요</span></div><div><b>관리자 · 개인정보</b><span>관리자는 기존 관리자 승인으로만 열림 · 랭킹 이름은 가운데를 가려서(김*수)</span></div></div></div>
+  </div>
+</section>
+
+<!-- 10 진료 차트 -->
+<section class="panel" data-title="진료 차트">
+  <div class="head"><div class="eyebrow"><b>2-2</b> 학생 — 나의 강점 · 약점</div><h2>진료 차트</h2></div>
+  <div class="split">
+    <div class="fig"><div class="frame top r43"><img src="chart.webp" alt="진료 차트 화면 — 바이탈, 오늘의 처방, 탭"></div></div>
+    <div class="info"><p class="lead">푼 문제 하나하나(정답 · 고른 답 · 걸린 시간)를 모아 병원 차트처럼 <span class="hl">나의 학습 상태</span>를 보여 줘요.</p><div class="items"><div><b>바이탈</b><span>평균 정확도 · 진료 횟수 · 최근 7일 · 건강 · 치료 필요</span></div><div><b>오늘의 처방</b><span>약한 게임 · 단원을 골라 "3판 더 연습하기", ▶ 연습으로 바로 열기</span></div><div><b>탭</b><span>자주 틀린 문제 · 헷갈리는 짝(큰마름뼈 ↔ 작은마름뼈) · 14일 추이 · CSV</span></div></div></div>
+  </div>
+</section>
+
+<!-- 11 이용자 현황 -->
+<section class="panel" data-title="이용자 현황">
+  <div class="head"><div class="eyebrow"><b>2-3</b> 관리자 — 어떤 콘텐츠를 많이 쓰는지</div><h2>이용자 현황</h2></div>
+  <div class="split">
+    <div class="fig"><div class="frame top r43"><img src="users.webp" alt="이용자 현황 화면 — 7일 이용 학생, 14일 그래프, 게임별 순위"></div></div>
+    <div class="info"><p class="lead">학생들이 언제, 어떤 게임을, 몇 명이 하는지 날짜별 · 게임별로 모아 봐요.</p><div class="items"><div><b>표시 항목</b><span>최근 7일 이용 학생 · 게임 실행 · 방문 · 14일 그래프(주말 구분) · 게임별 순위</span></div><div><b>관리 화면</b><span>회원 활동 · 문항 분석(많이 틀리는 문항) · 서버 점검 · 백업</span></div><div><b>활용</b><span>많이 쓰는 콘텐츠와 안 쓰는 콘텐츠를 구별해 개선 순서를 정하고 수업과 연계</span></div></div></div>
+  </div>
+</section>
+
+<!-- 12 차별성 -->
+<section class="panel" data-title="차별성">
+  <div class="eyebrow"><b>3</b> 차별성</div>
+  <h2 style="font-size:46px">읽기 · 보기 · 풀기 중 하나가 아니라, 한 사이트에서 전부</h2>
+  <table class="cmp">
+    <thead><tr><th>구분</th><th>교재 · 필기</th><th>3D 해부학 앱</th><th>기출 문제집 · 앱</th><th class="us">삼공육</th></tr></thead>
+    <tbody>
+      <tr><td>영어 용어 말하기</td><td class="x">✕</td><td class="x">✕</td><td class="x">✕</td><td class="us">○ 음성 인식 · 리듬</td></tr>
+      <tr><td>3D 위치 기억</td><td class="x">✕</td><td class="m">○ 보기만</td><td class="x">✕</td><td class="us">○ 직접 조준 · 변별</td></tr>
+      <tr><td>문제 반복</td><td class="m">△</td><td class="x">✕</td><td class="y">○</td><td class="us">○ 게임 보상 연계</td></tr>
+      <tr><td>즉각 피드백 · 복습</td><td class="x">✕</td><td class="m">△</td><td class="m">△</td><td class="us">○ 오답 노트 · 도감</td></tr>
+      <tr><td>개인 기록 · 약점 분석</td><td class="x">✕</td><td class="x">✕</td><td class="m">△</td><td class="us">○ 진료 차트</td></tr>
+      <tr><td>꾸준히 하게 하는 장치</td><td class="x">✕</td><td class="x">✕</td><td class="x">✕</td><td class="us">○ 랭킹 · 대결 · 레벨업</td></tr>
+      <tr><td>접근성</td><td class="dim">책 필요</td><td class="dim">설치 · 유료 많음</td><td class="dim">설치 필요</td><td class="us">○ 설치 없이 PC · 폰</td></tr>
+      <tr><td>용어 기준</td><td class="dim">교재마다 다름</td><td class="dim">영어 위주</td><td class="dim">–</td><td class="us">○ 6판 신용어 + 영어</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 13 향후 계획 -->
+<section class="panel" data-title="향후 계획">
+  <div class="head"><div class="eyebrow"><b>4</b> 향후 계획 및 목표</div><h2>학습 데이터를 키우는 물리치료 학습 플랫폼으로</h2></div>
+  <div class="split">
+    <div class="fig"><div class="frame" style="aspect-ratio:2000/940;background:#fff"><img src="future.webp" alt="삼공육 향후 목표 그림 — 지금 운영 중과 다음 단계" style="object-fit:contain"></div>
+      <p class="cap">삼공육 향후 목표 — ✔ 지금 운영 중 / → 다음 단계</p></div>
+    <div class="info">
+      <p class="lead">학생 데이터베이스는 <span class="hl">이미 운영 중</span>이에요. 이 데이터를 넓혀 취약 영역을 더 정밀하게 진단해요.</p>
+      <div class="items">
+        <div><b>학습역량 강화</b><span>교수자 대시보드 · 맞춤 복습 추천으로 개인별 성취와 약한 곳 진단</span></div>
+        <div><b>콘텐츠 소스 활용</b><span>3D 해부 모델 · 해부학 용어 · 국가시험 기출 · 학생 데이터를 함께 활용</span></div>
+        <div><b>목표</b><span>물리치료 전공 학습 전반을 아우르는 확장형 학습 콘텐츠 플랫폼</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 추진 일정 -->
+<section class="panel" data-title="추진 일정">
+  <div class="eyebrow"><b>5</b> 추진 일정</div>
+  <h2 style="font-size:48px">지금 운영 중, 다음은 수업으로</h2>
+  <div class="tl">
+    <div class="done"><b>현재 · 완료</b><span class="when">~ 2026.11</span><span>웹 게임 5종 공개, 로그인 · 게스트, 학생 DB, 진료 차트 · 이용자 현황</span></div>
+    <div><b>1 기반 정비</b><span class="when">2026.12 ~ 2027.02</span><span>개인정보 동의 절차, 기출 420문제 교수님 검수 후 연결, 교수자 조회 권한</span></div>
+    <div><b>2 시범 운영</b><span class="when">2027.03 ~ 04</span><span>1학년 해부학 수업 연계, 사전 테스트 · 초기 피드백</span></div>
+    <div><b>3 맞춤 학습</b><span class="when">2027.05 ~ 06</span><span>약점 분석 고도화 · 맞춤 복습 추천, 교수자 대시보드</span></div>
+    <div><b>4 콘텐츠 확장</b><span class="when">2027.07 ~ 08</span><span>목 · 몸통 · 손 근육, 넙다리뼈 · 정강뼈 · 척추뼈, 한 줄 해설, 터치 조작</span></div>
+    <div><b>5 확대 · 평가</b><span class="when">2027.09 ~ 12</span><span>전 학년 확대, 사후 테스트 · 만족도 조사, 다음 과목 계획</span></div>
+  </div>
+</section>
+
+<!-- 15 기대 효과 -->
+<section class="panel" data-title="기대 효과">
+  <div class="head"><div class="eyebrow"><b>6</b> 기대 효과 및 측정 계획</div><h2>누가 무엇을 얻고, 어떻게 확인하나</h2></div>
+  <div class="eff">
+    <div class="who">
+      <div><b>학생</b><ul>
+        <li>용어 <span class="num">405 + 106</span>개를 소리 내어 익혀 수업 · 실습에서 자신 있게</li>
+        <li>근육 <span class="num">32</span>개 부착점 · 랜드마크 약 <span class="num">45</span>개를 3D 위치로 기억</li>
+        <li>문제를 게임 보상과 연계해 꾸준히 푸는 습관</li>
+        <li>진료 차트 처방대로 약한 부분부터 복습</li></ul></div>
+      <div><b>교수자</b><ul><li>회원 활동 · 문항 분석으로 학생별 · 문항별 취약 영역 파악</li></ul></div>
+      <div><b>학과</b><ul><li>국가시험 대비 자체 콘텐츠 확보, 다른 과목 · 학년 확장 기반</li></ul></div>
+    </div>
+    <table class="meas">
+      <thead><tr><th>측정 항목</th><th>방법</th><th>시기</th></tr></thead>
+      <tbody>
+        <tr><td>이용 현황</td><td>가입 수 · 7일 이용 학생 · 게임별 실행 · 방문</td><td>상시</td></tr>
+        <tr><td>용어 학습</td><td>같은 문항으로 사전 · 사후 용어 테스트 (영어 ↔ 한글, 발음)</td><td>시범 전후</td></tr>
+        <tr><td>위치 학습</td><td>랜드마크 · 부착점 정답률과 반응 시간 변화</td><td>상시</td></tr>
+        <tr><td>문제 반복</td><td>1인당 풀이 수, 자주 틀린 문제 재풀이 정답률</td><td>상시</td></tr>
+        <tr><td>만족도</td><td>사용 만족도 설문 + 자유 의견(게시판)</td><td>학기 말</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 16 끝 -->
+<section class="panel end" data-title="끝">
+  <div class="eyebrow"><b>삼공육</b> 청암대학교 물리치료과 PTX+AI</div>
+  <div class="logo">삼공육</div>
+  <div class="verbs"><span>외치고</span><span style="color:var(--pink)">쏘고</span><span>풀고</span><span style="color:var(--cyan)">돌아본다</span></div>
+  <div class="url">samgongyuk.vercel.app</div>
+  <p class="dim" style="font-size:19px">설치 없이 PC · 스마트폰 브라우저로 바로 플레이</p>
+</section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="hud" aria-label="슬라이드 넘기기">
+  <button class="btn round" id="prev" aria-label="이전 슬라이드">◀</button>
+  <span id="count">1 / 17</span>
+  <button class="btn round" id="next" aria-label="다음 슬라이드">▶</button>
+  <button class="btn" id="over" aria-pressed="false">전체 보기</button>
+</nav>
+
+<script>
+(() => {
+  const panels = [...document.querySelectorAll('.panel')];
+  const N = panels.length, world = document.getElementById('world'), cam = document.getElementById('cam'), scaler = document.getElementById('scaler');
+  const R = 3900, STEP = 360 / N, RISE = 150;   // 둥근 탑: 반지름, 한 장마다 도는 각도, 올라가는 높이
+  const pos = panels.map((p, i) => {
+    const a = i * STEP, rad = a * Math.PI / 180;
+    const x = R * Math.sin(rad), z = R * Math.cos(rad), y = -i * RISE;
+    const ry = a + 180;   // 탑 가운데를 바라보게
+    p.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateY(${ry}deg)`;
+    return { x, y, z, ry };
+  });
+  // 바닥 고리 두 개 (공간감)
+  const midY = -((N - 1) * RISE) / 2;
+  for (const [cls, r, y] of [['r1', R, 700], ['r2', R * .72, 760], ['r1', R * 1.18, -((N - 1) * RISE) - 650]]) {
+    const d = document.createElement('div'); d.className = 'ring ' + cls;
+    d.style.width = d.style.height = r * 2 + 'px'; d.style.left = d.style.top = -r + 'px';
+    d.style.transform = `translate3d(0, ${y}px, 0) rotateX(90deg)`; world.appendChild(d);
+  }
+
+  let cur = 0, over = false, yaw = 0;
+  const view = i => { const p = pos[i]; return `translateZ(0px) rotateX(0deg) rotateY(${-p.ry}deg) translate3d(${-p.x}px, ${-p.y}px, ${-p.z}px)`; };
+  function apply(dip) {
+    if (over) world.style.transform = `translateZ(-15500px) rotateX(-24deg) rotateY(${yaw}deg) translate3d(0px, ${-midY}px, 0px)`;
+    else world.style.transform = view(cur);
+    panels.forEach((p, i) => p.classList.toggle('on', !over && i === cur));
+    document.getElementById('count').textContent = `${cur + 1} / ${N}`;
+    document.getElementById('bar').style.width = ((cur + 1) / N * 100) + '%';
+    document.getElementById('over').setAttribute('aria-pressed', over ? 'true' : 'false');
+    document.body.classList.toggle('over', over);
+    if (dip) { cam.classList.remove('dip'); void cam.offsetWidth; cam.classList.add('dip'); }
+    try { history.replaceState(null, '', '#slide-' + (cur + 1)); } catch (e) {}
+  }
+  function go(i) { const n = Math.max(0, Math.min(N - 1, i)); const far = Math.abs(n - cur) > 0 || over; over = false; cur = n; apply(far); }
+  let overAt = 0;
+  function toggleOver() { over = !over; yaw = -pos[cur].ry; overAt = performance.now(); apply(false); }
+
+  document.getElementById('prev').onclick = () => go(cur - 1);
+  document.getElementById('next').onclick = () => go(cur + 1);
+  document.getElementById('over').onclick = toggleOver;
+  panels.forEach((p, i) => p.addEventListener('click', () => { if (over || i !== cur) go(i); }));
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0); else if (e.key === 'End') go(N - 1);
+    else if (e.key === 'o' || e.key === 'O' || e.key === 'Escape') { if (e.key !== 'Escape' || over) toggleOver(); }
+  });
+  let tx = null, ty = null;
+  addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1)); tx = null; }, { passive: true });
+
+  function fit() { const s = Math.min(innerWidth / 1380, (innerHeight - 70) / 800); scaler.style.transform = `translateY(-28px) scale(${s})`; }
+  addEventListener('resize', fit); fit();
+
+  // 전체 보기에서 천천히 돌기
+  let lastT = performance.now();
+  (function spin(t) { const dt = (t - lastT) / 1000; lastT = t; if (over && t - overAt > 1200) { yaw += dt * 4; world.style.transition = 'transform .2s linear'; world.style.transform = `translateZ(-15500px) rotateX(-24deg) rotateY(${yaw}deg) translate3d(0px, ${-midY}px, 0px)`; } else world.style.transition = ''; requestAnimationFrame(spin); })(lastT);
+
+  const m = /#slide-(\d+)/.exec(location.hash); if (m) cur = Math.max(0, Math.min(N - 1, +m[1] - 1));
+  apply(false);
+  addEventListener('hashchange', () => { const k = /#slide-(\d+)/.exec(location.hash); if (k && +k[1] - 1 !== cur) go(+k[1] - 1); });
+
+  // ── 배경: 떠다니는 뼛가루 (카메라가 돌면 같이 흘러가요) ──
+  const cv = document.getElementById('bg'), cx = cv.getContext('2d');
+  let W = 0, H = 0; const dots = [];
+  function size() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+  size(); addEventListener('resize', size);
+  for (let i = 0; i < 160; i++) dots.push({ x: Math.random(), y: Math.random(), z: Math.random() * .9 + .1, c: Math.random() < .18 ? '#ff3d8b' : Math.random() < .3 ? '#3ee6ff' : '#cfc3ff' });
+  let shift = 0, shown = 0;
+  (function draw() {
+    const target = over ? yaw * 30 : -pos[cur].ry * 30; shown += (target - shown) * .04; shift = shown;
+    cx.fillStyle = '#0c0816'; cx.fillRect(0, 0, W, H);
+    const g = cx.createRadialGradient(W * .5, H * .55, 0, W * .5, H * .55, Math.max(W, H) * .7);
+    g.addColorStop(0, 'rgba(70, 30, 110, .45)'); g.addColorStop(1, 'rgba(12, 8, 22, 0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    for (const d of dots) {
+      d.y -= .00012 * d.z; if (d.y < -.02) d.y = 1.02;
+      const x = (((d.x * W + shift * d.z) % W) + W) % W, y = d.y * H, r = d.z * 1.8;
+      cx.globalAlpha = .25 + d.z * .55; cx.fillStyle = d.c; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
+    }
+    cx.globalAlpha = 1; requestAnimationFrame(draw);
+  })();
+})();
+</script>
+
+</body>
+</html>
