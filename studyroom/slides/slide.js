@@ -36,7 +36,7 @@
     var n = countHl([m.origin, m.insertion, m.action, m.nerve, m.features]) + (m.actionStar ? 2 : 0) + (m.featuresStar ? 2 : 0) + (g && g.star ? 1 : 0);
     return n >= 5 ? 'S' : n >= 2 ? 'A' : 'B';
   }
-  function qState(q) { var a = P.ans[q.id]; return a == null ? '' : (a === q.a ? 'ok' : 'no'); }
+  function qState(q) { var a = P.ans[q.id]; if (q.type === 'short') return a == null ? '' : 'ok'; return a == null ? '' : (a === q.a ? 'ok' : 'no'); }
 
   // ---------- 그리기 ----------
   function render() {
@@ -156,6 +156,18 @@
     var q = qs[S.qi]; var a = P.ans[q.id];
     var answered = a != null && S.answeredNow !== false;
     var pips = qs.map(function (x, i) { var st = qState(x); return '<button data-qi="' + i + '" class="' + st + '"' + (i === S.qi ? ' aria-current="true"' : '') + '>' + (i + 1) + '</button>'; }).join('');
+    var src = '<span class="srcbadge">' + esc(q.src || '자작') + '</span>';
+    var chk = q.check ? '<div class="check"><b>⚠ 확인 필요</b>' + esc(q.check) + '</div>' : '';
+    if (q.type === 'short') {   // 빈칸·주관식: 생각해 보고 "정답 보기"
+      var shown = P.ans[q.id] != null;
+      return '<div class="crumb"><button data-step="toc">단원 목차</button> › ' + esc(u.name) + ' › 문제풀이</div>' +
+        '<div class="qtop"><div class="pips">' + pips + '</div><button class="btn sm" data-reset>이 단원 답 지우기</button></div>' +
+        '<div class="qcard"><div class="qlabel">' + src + '<span>' + esc(u.name) + ' · ' + (S.qi + 1) + '번 / ' + qs.length + ' · 주관식</span></div>' +
+        '<p class="stem">' + esc(q.q) + '</p>' +
+        (shown ? '<div class="fb ok"><h3>정답</h3><p><b>' + esc(q.ans) + '</b>\n' + esc(q.ex || '') + '</p></div>' + chk +
+          '<div class="row"><button class="btn" data-retry="' + q.id + '">다시 가리기</button><button class="btn pri" data-qnext>' + (S.qi < qs.length - 1 ? '다음 문제 ›' : '결과 보기 ›') + '</button></div>'
+          : '<div class="row"><button class="btn pri" data-reveal="' + q.id + '">정답 보기</button></div>') + '</div>';
+    }
     var chs = q.c.map(function (c, i) {
       var cls = '', tag = '';
       if (answered) { if (i === q.a) { cls = ' ok'; tag = '정답'; } else if (i === a) { cls = ' no'; tag = '내 답'; } }
@@ -169,12 +181,12 @@
         if (idx < 0) return '';
         return '<button class="btn sm" data-learn="' + idx + '">↺ ' + esc(u.muscles[idx].nameKo) + ' 이론 보기</button>';
       }).join('');
-      fb = '<div class="fb ' + (right ? 'ok' : 'no') + '"><h3>' + (right ? '정답입니다' : '오답 · 정답은 ' + NUMS[q.a]) + '</h3><p>' + esc(q.ex || '') + '</p><div class="row">' + links + '</div></div>' +
+      fb = '<div class="fb ' + (right ? 'ok' : 'no') + '"><h3>' + (right ? '정답입니다' : '오답 · 정답은 ' + NUMS[q.a]) + '</h3><p>' + esc(q.ex || '') + '</p><div class="row">' + links + '</div></div>' + chk +
         '<div class="row"><button class="btn" data-retry="' + q.id + '">다시 풀기</button>' + '<button class="btn pri" data-qnext>' + (S.qi < qs.length - 1 ? '다음 문제 ›' : '결과 보기 ›') + '</button></div>';
     }
     return '<div class="crumb"><button data-step="toc">단원 목차</button> › ' + esc(u.name) + ' › 문제풀이</div>' +
       '<div class="qtop"><div class="pips">' + pips + '</div><button class="btn sm" data-reset>이 단원 답 지우기</button></div>' +
-      '<div class="qcard"><div class="qlabel"><span class="srcbadge">자작</span><span>' + esc(u.name) + ' · ' + (S.qi + 1) + '번 / ' + qs.length + '</span></div>' +
+      '<div class="qcard"><div class="qlabel">' + src + '<span>' + esc(u.name) + ' · ' + (S.qi + 1) + '번 / ' + qs.length + '</span></div>' +
       '<p class="stem">' + esc(q.q) + '</p><div class="chs">' + chs + '</div>' + fb + '</div>';
   }
 
@@ -204,6 +216,7 @@
     else if (d.qi != null) { S.step = 'quiz'; S.qi = +d.qi; }
     else if (d.ch != null) { var q = qsOf(S.unit)[S.qi]; P.ans[q.id] = +d.ch; save(); }
     else if (d.retry) { delete P.ans[d.retry]; save(); }
+    else if (d.reveal) { P.ans[d.reveal] = 'shown'; save(); }
     else if (t.hasAttribute('data-qnext')) { S.qi++; }
     else if (t.hasAttribute('data-reset')) { if (!confirm('이 단원의 문제 답을 모두 지울까요?')) return; qsOf(S.unit).forEach(function (q) { delete P.ans[q.id]; }); save(); S.qi = 0; S.step = 'quiz'; }
     else if (t.id === 'sideBtn') { var sd = $('#side'); var open = !sd.classList.contains('open'); sd.classList.toggle('open', open); t.setAttribute('aria-expanded', open); return; }

@@ -18,7 +18,7 @@
     slides: [{ subject: '근육 순환학습', key: 'muscle-units', title: '🔁 근육 순환학습', tool: 1, desc: '단원 목차 → 이론 → 문제풀이, 틀리면 이론으로' }]
   };
   var SLIDE_FILES = {
-    'muscle-units': { title: '근육 단원별 학습', brand: '내 공부방 · 1교시 기능해부학(근육)', data: ['data/muscles.js', 'data/questions.js'], css: 'slides/slide.css', js: 'slides/slide.js' }
+    'muscle-units': { title: '근육 단원별 학습', brand: '내 공부방 · 1교시 기능해부학(근육)', data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js'], css: 'slides/slide.css', js: 'slides/slide.js' }
   };
 
   var D0 = window.PT_DATA || {};
@@ -33,7 +33,7 @@
   D.muscleUnits.forEach(function (u, i) {
     var n = D.questions.filter(function (q) { return q.unit === u.id; }).length;
     CONFIG.slides.splice(i, 0, { subject: '근육 슬라이드', key: 'deck-' + u.id, title: '📖 ' + (i + 1) + '. ' + u.name, tool: 10 + i, desc: '근육 ' + u.muscles.length + '개 · 복습 질문 ' + n + '개' });
-    SLIDE_FILES['deck-' + u.id] = { kind: 'deck', unit: u.id, title: (i + 1) + '. ' + u.name, data: ['data/muscles.js', 'data/questions.js'], css: 'slides/deck.css', js: 'slides/deck.js' };
+    SLIDE_FILES['deck-' + u.id] = { kind: 'deck', unit: u.id, title: (i + 1) + '. ' + u.name, data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js'], css: 'slides/deck.css', js: 'slides/deck.js' };
   });
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -75,12 +75,13 @@
   // 내 문제 → 교수님 문제풀이 화면 형식 (모의고사 1교시: 2026년, 단원마다 1회·2회 …)
   function myExamRows() {
     var units = D.muscleUnits || [];
-    return (D.questions || []).map(function (q) {
+    // 주관식(빈칸)은 교수님 5지선다 풀이 화면에 맞지 않아 빼고, 슬라이드 쪽에서만 보여 줌
+    return (D.questions || []).filter(function (q) { return q.type !== 'short' && q.c && q.a != null; }).map(function (q) {
       var ui = units.map(function (u) { return u.id; }).indexOf(q.unit);
       return {
         id: 'my_' + q.id, year: '2026', round: String(ui + 1), number: q.id,
         question: q.q, choices: q.c, answer: q.a, explanation: q.ex,
-        chapter: ui >= 0 ? units[ui].name : '', publisher: '자작'
+        chapter: ui >= 0 ? units[ui].name : '', publisher: q.src || '자작'
       };
     });
   }

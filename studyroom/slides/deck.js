@@ -117,7 +117,7 @@
         sec: '복습 질문', t: '정답' + (QS.length > 7 ? ' ' + (pi + 1) : ''),
         html: eb('복습 질문', '자작 문제') + '<h2>정답과 해설</h2>' +
           '<table class="tb"><thead><tr><th>번호</th><th>정답</th><th>해설</th></tr></thead><tbody>' +
-          part.map(function (q, i) { return '<tr><td>' + (pi * 7 + i + 1) + '</td><td>' + NUMS[q.a] + ' ' + esc(q.c[q.a]) + '</td><td class="xs">' + esc(q.ex || '') + '</td></tr>'; }).join('') +
+          part.map(function (q, i) { return '<tr><td>' + (pi * 7 + i + 1) + '</td><td>' + (q.type === 'short' ? esc(q.ans) : NUMS[q.a] + ' ' + esc(q.c[q.a])) + '</td><td class="xs">' + esc(q.ex || '') + (q.src && q.src !== '자작' ? ' <span class="en2">(' + esc(q.src) + ')</span>' : '') + '</td></tr>'; }).join('') +
           '</tbody></table>'
       });
     });

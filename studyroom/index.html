@@ -1728,6 +1728,8 @@
 <!-- ===== 내 공부방: 교수님 코드는 그대로, 서버 대신 아래 파일들이 데이터를 준다 ===== -->
 <script src="data/muscles.js"></script>
 <script src="data/questions.js"></script>
+<script src="data/questions-more.js"></script>
+<script src="data/questions-exam.js"></script>
 <script src="js/mock-server.js"></script>
 <script>
 const SCHOOL_SYMBOL_DATA_URI = "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><text x=\"32\" y=\"46\" font-size=\"44\" text-anchor=\"middle\">🤫</text></svg>"; // 공개판: 학교 로고 대신 이모지
@@ -2712,7 +2714,7 @@ function renderHomeContentPage(mainEl) {
     const hero = el('div', 'pt-hero');
     hero.appendChild(el('div', 'pt-hero-eyebrow', 'PTX+AI · 삼공육'));
     hero.appendChild(el('div', 'pt-hero-title', '그 어떤 교수님에게도 비밀이에요 🤫'));
-    hero.appendChild(el('div', 'pt-hero-sub', `👋 ${escapeHtml(state.userInfo.name)}님, 환영합니다. 물리치료사 국가고시, 오늘도 한 걸음씩 준비해요.<br>메뉴 또는 아래 빠른 시작에서 학습을 시작하세요.`));
+    hero.appendChild(el('div', 'pt-hero-sub', '이야~ 내가 하다하다 이런 뻘짓을 다하는거보니 어지간히 공부가 하기싫은가 보다.. 젠장젠장.. 주여 저더러 어쩌라고...아.. 그때 아차차 하고 튀었어야 해는데..'));
     hero.appendChild(el('div', 'pt-hero-badge', '물리치료과 근육 공부 · 삼공육'));
     mainEl.appendChild(hero);
 
