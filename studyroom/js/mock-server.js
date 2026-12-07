@@ -1,0 +1,155 @@
+/* =====================================================================
+   가짜 서버 (교수님 공부방 코드의 window.__mockServer 자리에 끼움)
+   - 교수님 화면 코드는 그대로 두고, 서버(/api/rpc) 대신 이 파일이 대답한다.
+   - 데이터: data/muscles.js, data/questions.js (window.PT_DATA)
+   - 로그인·기록은 이 기기(브라우저 localStorage)에만 저장된다. 서버 없음.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  // ---------- 설정 (여기만 고치면 됨) ----------
+  var CONFIG = {
+    examName: '물리치료사 국가고시',
+    examDate: '2026-12-13',
+    notice: '',
+    // 교시 > 과목 (사이드바 "과목별 공부하기")
+    sessions: [{ session: '1교시', subjects: ['기능해부학(근육)'] }],
+    // 과목 안의 슬라이드 (학습 도구). key 로 아래 SLIDE_FILES 를 찾는다
+    slides: [{ subject: '기능해부학(근육)', key: 'muscle-units', title: '📽 근육 단원별 학습', tool: 1 }]
+  };
+  var SLIDE_FILES = {
+    'muscle-units': { title: '근육 단원별 학습', brand: '내 공부방 · 1교시 기능해부학(근육)', data: ['data/muscles.js', 'data/questions.js'], css: 'slides/slide.css', js: 'slides/slide.js' }
+  };
+
+  var D0 = window.PT_DATA || {};
+  // hidden: true 인 단원(진도 전)과 그 문제는 빼고 씀
+  var D = {
+    muscleUnits: (D0.muscleUnits || []).filter(function (u) { return !u.hidden; }),
+    questions: []
+  };
+  D.questions = (D0.questions || []).filter(function (q) { return D.muscleUnits.some(function (u) { return u.id === q.unit; }); });
+  var LS = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 무시 */ } }
+  };
+  var USERS_KEY = 'mypt.users', LOG_KEY = 'mypt.logs', SCORE_KEY = 'mypt.scores';
+  function abs(p) { return new URL(p, location.href).href; }
+  function users() { return LS.get(USERS_KEY, {}); }
+  function settings() { return { quizGrades: ['3'], notice: CONFIG.notice, slides: CONFIG.slides }; }
+  function loginOk(id) {
+    var u = users()[id];
+    return { approved: true, token: 'local:' + id, user: { id: id, name: u.name, grade: '3', isAdmin: false }, settings: settings() };
+  }
+  function userOfToken(token) { var id = String(token || '').replace(/^local:/, ''); return users()[id] ? id : null; }
+
+  // 슬라이드 HTML 만들기 (iframe srcdoc 으로 들어감 → 주소는 절대주소로)
+  function slideHtml(key) {
+    var f = SLIDE_FILES[key]; if (!f) return '';
+    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>' + f.title + '</title>' +
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">' +
+      '<link rel="stylesheet" href="' + abs(f.css) + '"></head><body>' +
+      '<header class="top"><div class="brand"><small>' + f.brand + '</small><b id="brandUnit">' + f.title + '</b></div><nav class="steps" id="steps"></nav>' +
+      '<button class="sidebtn" id="sideBtn" aria-expanded="false" aria-controls="side">근육 목록·진도</button></header>' +
+      '<div class="shell"><aside class="side" id="side"></aside><main id="main" tabindex="-1"></main></div>' +
+      f.data.map(function (d) { return '<script src="' + abs(d) + '"></scr' + 'ipt>'; }).join('') +
+      '<script src="' + abs(f.js) + '"></scr' + 'ipt></body></html>';
+  }
+
+  // 내 문제 → 교수님 문제풀이 화면 형식 (모의고사 1교시: 2026년, 단원마다 1회·2회 …)
+  function myExamRows() {
+    var units = D.muscleUnits || [];
+    return (D.questions || []).map(function (q) {
+      var ui = units.map(function (u) { return u.id; }).indexOf(q.unit);
+      return {
+        id: 'my_' + q.id, year: '2026', round: String(ui + 1), number: q.id,
+        question: q.q, choices: q.c, answer: q.a, explanation: q.ex,
+        chapter: ui >= 0 ? units[ui].name : '', publisher: '자작'
+      };
+    });
+  }
+
+  // 근육 데이터 → 교수님 "근육 공부하기" 형식
+  function muscleRegions() {
+    return (D.muscleUnits || []).map(function (u) {
+      return {
+        region: u.name,
+        muscles: u.muscles.map(function (m) {
+          var strip = function (s) { return String(s || '').replace(/==/g, ''); };
+          return { nameKo: m.nameKo, nameEn: m.nameEn || '', origin: strip(m.origin), insertion: strip(m.insertion), nerve: strip(m.nerve), action: (m.action || []).map(strip).join('\n'), imageUrl: '' };
+        })
+      };
+    }).filter(function (r) { return r.muscles.length; });
+  }
+
+  var server = {
+    getAppInfo: function () { return { version: undefined, pinMinLen: 4, pinMaxLen: 6 }; },
+    verifyStudentLogin: function (id, name, pin) {
+      id = String(id || '').trim();
+      var u = users()[id];
+      if (!u) return { approved: false, needsPinSetup: true, message: '이 기기에서 처음 쓰는 학번이에요. 이름과 PIN을 정해 주세요. (이 기기에만 저장됩니다)' };
+      if (!pin) return { approved: false, needsPin: true, message: 'PIN을 입력해 주세요.' };
+      if (String(pin) !== u.pin) return { approved: false, needsPin: true, message: 'PIN이 맞지 않습니다.' };
+      return loginOk(id);
+    },
+    setupPin: function (id, name, pin) {
+      var all = users(); all[id] = { name: name, pin: String(pin) }; LS.set(USERS_KEY, all);
+      return loginOk(id);
+    },
+    changePin: function (token, oldPin, newPin) {
+      var id = userOfToken(token); var all = users();
+      if (!id) return { ok: false, error: '로그인 정보가 없습니다.' };
+      if (String(oldPin) !== all[id].pin) return { ok: false, message: '현재 PIN이 맞지 않습니다.' };
+      all[id].pin = String(newPin); LS.set(USERS_KEY, all); return { ok: true };
+    },
+    // 로그인 없이 바로 입장: 어떤 토큰이 와도 "학습자"로 들어감
+    resumeSession: function (token) { var id = userOfToken(token); return loginOk(id || GUEST_ID); },
+    portalLogin: function () { return { approved: false, message: '포털 로그인은 사용하지 않습니다.' }; },
+    logout: function () { return { ok: true }; },
+    logAttemptsBatch: function (token, kind, batch) {
+      var logs = LS.get(LOG_KEY, {}); logs[kind] = (logs[kind] || []).concat(batch || []); LS.set(LOG_KEY, logs); return { ok: true };
+    },
+    // 아래부터는 교수님 코드의 api()/call() 이 부름 → 첫 번째 값은 로그인 토큰 (t)
+    logExamResult: function (t, rec) { var s = LS.get(SCORE_KEY, []); rec.at = Date.now(); s.push(rec); LS.set(SCORE_KEY, s); return { ok: true }; },
+
+    getStudyMaterials: function () { return { sessions: CONFIG.sessions, rows: [], slides: CONFIG.slides }; },
+    getStudySlideChunk: function (t, key, i) { return { total: 1, chunk: i ? '' : slideHtml(key) }; },
+    getStudySlideStatus: function () { return []; },
+    getMuscleData: function () { return muscleRegions(); },
+    getImageAsDataUri: function () { return { ok: false, error: '그림 없음' }; },
+    getSkeletonData: function () { return []; },
+    getMedicalTerms: function () { return []; },
+
+    getPastExamData: function () { return []; },
+    getMockPeriodData: function (t, period) { return period === 1 ? myExamRows() : []; },
+    getPracticalExamData: function () { return []; },
+    getPracticalImageData: function () { return []; },
+
+    getStudentReport: function () { return { totalAttempts: 0 }; },
+    getMockReport: function () { return { totalAttempts: 0, scores: [] }; },
+    getPracticalReport: function () { return { totalAttempts: 0 }; },
+    getMuscleReport: function () { return { totalAttempts: 0 }; },
+    getStudyCalendar: function () { return []; },
+    getExamDday: function () { return { examDate: CONFIG.examDate, examName: CONFIG.examName }; },
+
+    getBoardPosts: function () { return []; },
+    createBoardPost: function () { return { ok: false, error: '게시판은 이 사이트에서 쓰지 않습니다.' }; },
+    clearDataCache: function () { return { ok: true }; }
+  };
+
+  // ---------- 로그인 화면 없이 바로 들어가기 ----------
+  // 교수님 코드는 "이 탭에 저장된 로그인 표가 있으면 resumeSession 으로 바로 입장"한다 → 표를 미리 넣어 둠
+  var GUEST_ID = 'guest';
+  (function () {
+    var all = users();
+    if (!all[GUEST_ID]) { all[GUEST_ID] = { name: '학습자', pin: '' }; LS.set(USERS_KEY, all); }
+    try { if (!sessionStorage.getItem('pt_session_v2')) sessionStorage.setItem('pt_session_v2', JSON.stringify({ token: 'local:' + GUEST_ID })); } catch (e) { /* 무시 */ }
+    // 로그아웃·PIN 변경 단추는 필요 없으니 숨김
+    var st = document.createElement('style');
+    st.textContent = '.pt-sidebar-footer-links{display:none!important}';
+    document.head.appendChild(st);
+  })();
+
+  window.__mockServer = server;
+  window.__mySlideHtml = slideHtml;
+})();
