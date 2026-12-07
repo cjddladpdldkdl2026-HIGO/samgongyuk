@@ -1,0 +1,83 @@
+/* =====================================================================
+   내 공부방 테마 (2026-12-07)
+   교수님 공부방(남색·파랑·노랑)과 헷갈리지 않게 색과 모양만 덮어씀.
+   - 사이드바: 짙은 초록  - 포인트: 민트  - 강조: 코랄  - 바탕: 종이색
+   이 파일을 빼면 원래 모습으로 돌아감 (index.html 의 <link href="css/theme.css">).
+   ===================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap');
+
+:root {
+  --my-dark: #0f2b26; --my-dark2: #0a1f1b;
+  --my-mint: #2fbf9b; --my-mint2: #4fd6b3; --my-mint-bg: #e9f8f2; --my-mint-line: #bfe8da;
+  --my-coral: #ff7a59; --my-coral2: #ff9e6b;
+  --my-paper: #f6f3ec; --my-ink: #1d2b27; --my-muted: #6b7a74; --my-line: #e3ddd0;
+  --pt-line: #e3ddd0;
+  --pt-shadow: 0 1px 2px rgba(15, 43, 38, .05), 0 6px 18px -8px rgba(15, 43, 38, .14);
+  --pt-shadow-lift: 0 2px 4px rgba(15, 43, 38, .06), 0 14px 30px -12px rgba(15, 43, 38, .26);
+  --pt-ring: 0 0 0 3px rgba(47, 191, 155, .28);
+}
+::selection { background: rgba(47, 191, 155, .25); }
+
+/* 바탕 */
+body, .pt-app-main { background: var(--my-paper) !important; }
+.pt-app-main::-webkit-scrollbar-thumb { background: #cfc6b3; border-color: var(--my-paper); }
+.pt-app-main { scrollbar-color: #cfc6b3 transparent; }
+
+/* 사이드바 */
+.pt-app-sidebar { background: linear-gradient(180deg, var(--my-dark) 0%, var(--my-dark2) 100%) !important; }
+.pt-app-sidebar-header {
+  background: rgba(255, 255, 255, .05) !important; border: 1px solid rgba(79, 214, 179, .28);
+  box-shadow: none !important; border-radius: 14px;
+}
+.pt-app-logo { background: rgba(79, 214, 179, .16) !important; border-radius: 50% !important; }
+.pt-app-title { color: #fff !important; font-family: 'Do Hyeon', 'Pretendard Variable', sans-serif; font-weight: 400 !important; font-size: 16px !important; letter-spacing: 0 !important; }
+.pt-app-subtitle { color: var(--my-mint2) !important; }
+.pt-app-user-line { color: #9fc7bb !important; }
+.pt-app-nav-row { color: #e9f5f1 !important; }
+.pt-study-node-row { color: #cfe6df !important; border-radius: 8px !important; }
+.pt-study-node-row:hover { background: rgba(79, 214, 179, .10) !important; color: #fff !important; }
+.pt-study-node-row.pt-study-node-active {
+  background: linear-gradient(90deg, var(--my-mint), var(--my-mint2)) !important; color: var(--my-dark2) !important;
+  box-shadow: 0 8px 18px -8px rgba(47, 191, 155, .7) !important;
+}
+.pt-study-node-row:focus-visible { outline-color: var(--my-coral) !important; }
+.pt-sidebar-footer { color: #7fa89c !important; }
+.pt-mobile-topbar { background: var(--my-dark) !important; }
+
+/* 제목 */
+.pt-app-page-title { color: var(--my-ink) !important; }
+.pt-app-page-title::before { background: linear-gradient(180deg, var(--my-coral2), var(--my-coral)) !important; width: 6px !important; }
+.pt-section-subtitle { color: var(--my-ink) !important; }
+.pt-study-breadcrumb { color: #1f8f73 !important; }
+
+/* 홈 큰 배너 */
+.pt-hero {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 14px, transparent 14px 28px),
+    linear-gradient(120deg, var(--my-dark) 0%, #17473e 55%, #1f6f5c 100%) !important;
+  border-radius: 18px !important; box-shadow: 0 18px 40px -18px rgba(10, 31, 27, .6) !important;
+  border-left: 6px solid var(--my-mint);
+}
+.pt-hero::after { background: rgba(79, 214, 179, .12) !important; border-radius: 30% 70% 60% 40% !important; }
+.pt-hero-eyebrow { color: var(--my-mint2); opacity: 1 !important; }
+.pt-hero-title { font-family: 'Do Hyeon', 'Pretendard Variable', sans-serif; font-weight: 400 !important; font-size: 34px !important; letter-spacing: 0 !important; }
+.pt-hero-badge { background: var(--my-coral) !important; color: #fff !important; }
+
+/* 빠른 시작 */
+.pt-quick-card { background: var(--my-mint-bg) !important; border: 1px solid var(--my-mint-line) !important; border-radius: 16px !important; }
+.pt-quick-card::before { background: var(--my-mint) !important; }
+.pt-quick-card-title { color: var(--my-ink) !important; }
+.pt-chip { border: 1px solid var(--my-mint-line) !important; background: #fff !important; color: var(--my-ink) !important; border-radius: 10px !important; }
+.pt-chip:hover { background: var(--my-dark) !important; border-color: var(--my-dark) !important; color: var(--my-mint2) !important; box-shadow: 0 6px 14px -8px rgba(15, 43, 38, .6) !important; }
+
+/* 카드 */
+.pt-category-card { border-radius: 14px !important; border-top: 4px solid var(--my-mint) !important; background: #fffdf8 !important; }
+.pt-category-card:hover { border-color: var(--my-mint) !important; }
+.pt-category-title { color: var(--my-ink) !important; }
+.pt-category-desc { color: var(--my-muted) !important; }
+
+/* 슬라이드 화면 */
+.pt-slide-subject { color: #1f8f73 !important; background: var(--my-mint-bg) !important; }
+.pt-slide-frame { background: var(--my-dark) !important; border-radius: 12px !important; box-shadow: 0 12px 36px rgba(10, 31, 27, .28) !important; }
+.pt-flash-btn.primary, .pt-action-btn.btn-primary { background: var(--my-mint) !important; border-color: var(--my-mint) !important; color: var(--my-dark2) !important; }
+.pt-flash-btn.primary:hover { background: var(--my-mint2) !important; }

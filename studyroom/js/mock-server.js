@@ -13,9 +13,9 @@
     examDate: '2026-12-13',
     notice: '',
     // 교시 > 과목 (사이드바 "과목별 공부하기")
-    sessions: [{ session: '1교시', subjects: ['기능해부학(근육)'] }],
-    // 과목 안의 슬라이드 (학습 도구). key 로 아래 SLIDE_FILES 를 찾는다
-    slides: [{ subject: '기능해부학(근육)', key: 'muscle-units', title: '📽 근육 단원별 학습', tool: 1 }]
+    sessions: [{ session: '1교시', subjects: ['근육 슬라이드', '근육 순환학습'] }],
+    // 과목 안의 슬라이드. key 로 아래 SLIDE_FILES 를 찾는다 (단원 슬라이드는 아래에서 단원마다 자동으로 붙음)
+    slides: [{ subject: '근육 순환학습', key: 'muscle-units', title: '🔁 근육 순환학습', tool: 1, desc: '단원 목차 → 이론 → 문제풀이, 틀리면 이론으로' }]
   };
   var SLIDE_FILES = {
     'muscle-units': { title: '근육 단원별 학습', brand: '내 공부방 · 1교시 기능해부학(근육)', data: ['data/muscles.js', 'data/questions.js'], css: 'slides/slide.css', js: 'slides/slide.js' }
@@ -28,6 +28,13 @@
     questions: []
   };
   D.questions = (D0.questions || []).filter(function (q) { return D.muscleUnits.some(function (u) { return u.id === q.unit; }); });
+
+  // 교과서식 단원 슬라이드 (에크만 장 슬라이드 같은 것): 보이는 단원마다 1개씩 "근육 슬라이드" 아래에 붙임
+  D.muscleUnits.forEach(function (u, i) {
+    var n = D.questions.filter(function (q) { return q.unit === u.id; }).length;
+    CONFIG.slides.splice(i, 0, { subject: '근육 슬라이드', key: 'deck-' + u.id, title: '📖 ' + (i + 1) + '. ' + u.name, tool: 10 + i, desc: '근육 ' + u.muscles.length + '개 · 복습 질문 ' + n + '개' });
+    SLIDE_FILES['deck-' + u.id] = { kind: 'deck', unit: u.id, title: (i + 1) + '. ' + u.name, data: ['data/muscles.js', 'data/questions.js'], css: 'slides/deck.css', js: 'slides/deck.js' };
+  });
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 무시 */ } }
@@ -45,6 +52,15 @@
   // 슬라이드 HTML 만들기 (iframe srcdoc 으로 들어감 → 주소는 절대주소로)
   function slideHtml(key) {
     var f = SLIDE_FILES[key]; if (!f) return '';
+    if (f.kind === 'deck') {
+      return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+        '<title>' + f.title + '</title>' +
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@500;700&display=swap">' +
+        '<link rel="stylesheet" href="' + abs(f.css) + '"></head><body>' +
+        f.data.map(function (d) { return '<script src="' + abs(d) + '"></scr' + 'ipt>'; }).join('') +
+        '<script>window.DECK_UNIT=' + JSON.stringify(f.unit) + ';</scr' + 'ipt>' +
+        '<script src="' + abs(f.js) + '"></scr' + 'ipt></body></html>';
+    }
     return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<title>' + f.title + '</title>' +
       '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">' +

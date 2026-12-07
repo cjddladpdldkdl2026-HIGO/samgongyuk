@@ -1,0 +1,151 @@
+/* 교과서식 단원 슬라이드 (study-slides 의 에크만 장 슬라이드와 같은 틀)
+   1920x1080 흰 판을 화면에 맞춰 줄임 / 폰에서는 한 줄로 다시 배치. 포인트 색만 공부방 테마(초록·코랄)로. */
+:root{
+  color-scheme:light;
+  --paper:#ffffff; --ink:#16202a; --ink2:#46525e; --mute:#8b949d; --line:#e7eaee;
+  --gold:#1f8f73;      /* 장 색 (공부방 민트 진한색) */
+  --blue:#2b63c6; --blue-bg:#f3f7fe;
+  --teal:#0e8a8c; --coral:#d9573a;
+  --note-bg:#fffbea; --note-line:#efe2a6;
+  --hl:#ffe08a;
+  --f-sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-serif:"Noto Serif KR","Noto Sans KR",serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#eef0ec;color:var(--ink);font-family:var(--f-sans);overflow:hidden;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:0;bottom:64px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#deck{width:1920px;height:1080px;flex:none;position:relative;background:var(--paper);transform-origin:center center;box-shadow:0 10px 40px rgba(20,30,45,.12)}
+#prog{position:absolute;left:0;top:0;height:6px;background:var(--gold);width:0;transition:width .25s;z-index:3}
+
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:56px 96px 52px;font-size:30px;line-height:1.55;color:var(--ink);overflow:hidden}
+.slide.on{display:flex}
+@media (prefers-reduced-motion:no-preference){.slide.on{animation:fadein .28s ease}}
+@keyframes fadein{from{opacity:.25}to{opacity:1}}
+
+.eb{display:flex;align-items:center;gap:18px;font-size:22px;color:var(--mute);letter-spacing:.02em;margin-bottom:10px}
+.eb .ch{color:var(--gold);font-weight:700;letter-spacing:.06em}
+.eb .sec{color:var(--ink2);font-weight:500}
+.eb .pg{margin-left:auto;font-variant-numeric:tabular-nums}
+.slide h2{font-size:54px;font-weight:800;line-height:1.22;margin:0 0 26px;text-wrap:balance;letter-spacing:-.01em}
+.slide h2 .en{font-size:28px;font-weight:500;color:var(--mute);margin-left:16px;letter-spacing:.02em}
+.slide p{margin:0}
+.slide ul,.slide ol{margin:0;padding-left:1.15em}
+.slide li{margin:.18em 0}
+.slide li::marker{color:var(--gold)}
+.slide ol li::marker{font-weight:700}
+b{font-weight:700}
+.en2{color:var(--mute);font-size:.82em;font-weight:400}
+mark.hl{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;padding:0 2px}
+
+.body{flex:1;min-height:0;display:grid;gap:56px;align-items:start}
+.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.split.narrow{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0}
+
+.key{background:var(--blue-bg);border-left:6px solid var(--blue);padding:18px 24px;border-radius:0 10px 10px 0;font-size:26px;line-height:1.55}
+.key::before{content:"핵심";display:block;font-size:19px;font-weight:800;letter-spacing:.12em;color:var(--blue);margin-bottom:4px}
+.key ul{padding-left:1em}
+.note{background:var(--note-bg);border:1px solid var(--note-line);padding:16px 22px;border-radius:10px;font-size:25px;line-height:1.55}
+.note::before{content:attr(data-h);display:block;font-size:19px;font-weight:800;letter-spacing:.08em;color:var(--gold);margin-bottom:2px}
+.note:not([data-h])::before{content:none}
+.note.warn{background:#fdf0ee;border-color:#f0c3b8}
+.note.warn::before{color:var(--coral)}
+.small{font-size:25px;line-height:1.55}
+.xs{font-size:21px;line-height:1.5;color:var(--ink2)}
+
+.cards{display:grid;gap:20px}
+.cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 22px;font-size:25px;line-height:1.5;min-width:0}
+.card h4{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:.02em}
+.card.t h4{color:var(--teal)} .card.m h4{color:var(--coral)} .card.g h4{color:var(--gold)} .card.b h4{color:var(--blue)}
+.card .none{color:var(--mute)}
+.card ol{padding-left:1.2em}
+
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:2px 16px;font-size:23px;color:var(--ink2)}
+
+table.tb{border-collapse:collapse;width:100%;font-size:22px;line-height:1.42}
+table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:9px 14px;text-align:left;vertical-align:top}
+table.tb thead th{border-bottom:2.5px solid var(--ink);font-weight:800;font-size:21px;letter-spacing:.02em}
+table.tb td:first-child{font-weight:700;white-space:nowrap}
+
+.q{display:flex;flex-direction:column;gap:12px;counter-reset:q var(--qs,0)}
+.q p{counter-increment:q;position:relative;padding-left:62px;font-size:24px;line-height:1.45}
+.q p::before{content:counter(q);position:absolute;left:0;top:1px;width:44px;height:34px;border-radius:8px;background:#f2f4f2;color:var(--ink2);font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+
+/* cover */
+.cover{padding:0;flex-direction:row}
+.cover .l{flex:1;padding:70px 96px 60px;display:flex;flex-direction:column;justify-content:center;gap:20px}
+.cover .r{width:740px;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:60px 70px;border-left:1px solid var(--line);background:#fafbf8}
+.cover .num{font-family:var(--f-serif);font-size:170px;line-height:.9;color:var(--gold);font-weight:700}
+.cover .kick{font-size:24px;letter-spacing:.24em;color:var(--mute);font-weight:500}
+.cover h1{font-family:var(--f-serif);font-size:86px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
+.cover .sub{font-size:34px;color:var(--ink2);font-family:var(--f-serif)}
+.cover .toc{margin-top:26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 40px;font-size:24px;color:var(--ink2);counter-reset:c}
+.cover .toc span{counter-increment:c;display:flex;gap:12px}
+.cover .toc span::before{content:counter(c);color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums;width:1.4em}
+.cover .stat{display:flex;gap:28px}
+.cover .stat div{display:flex;flex-direction:column}
+.cover .stat b{font-size:64px;line-height:1;color:var(--gold);font-family:var(--f-serif)}
+.cover .stat span{font-size:20px;color:var(--mute);letter-spacing:.1em}
+.cover .goals{font-size:21px;line-height:1.55;color:var(--ink2)}
+.cover .goals h3{font-size:19px;letter-spacing:.12em;color:var(--gold);margin:0 0 6px;font-weight:800}
+
+/* ---------- controls ---------- */
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center;gap:6px;z-index:5;background:#fff;border-top:1px solid var(--line)}
+#bar button{border:1px solid transparent;background:transparent;border-radius:10px;padding:8px 14px;font-size:15px;display:flex;align-items:center;gap:6px;color:var(--ink)}
+#bar button:hover{background:#f0f4f1}
+#bar .num{font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink2);min-width:72px;text-align:center}
+#bar .k{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+#bar .sep{width:1px;height:24px;background:var(--line);margin:0 6px}
+
+#toc{position:fixed;inset:0;z-index:8;background:rgba(22,32,42,.28);display:flex;justify-content:flex-start}
+#toc .sheet{width:min(460px,100%);height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(0,0,0,.12)}
+#toc header{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+#toc header h2{margin:0;font-size:17px;flex:1}
+#toc header button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:14px}
+#toc .list{flex:1;overflow:auto;padding:6px 10px 30px}
+#toc h3{font-size:12px;letter-spacing:.08em;color:var(--gold);margin:16px 8px 4px;font-weight:800}
+#toc a{display:flex;gap:10px;align-items:baseline;padding:7px 8px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14.5px;line-height:1.4}
+#toc a:hover{background:#f4f6f4}
+#toc a.cur{background:#eef8f4;box-shadow:inset 3px 0 0 var(--gold)}
+#toc a .n{width:2em;flex:none;color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+#toc a .p{margin-left:auto;color:var(--mute);font-size:12px;white-space:nowrap}
+
+/* ---------- phone / narrow: reflow ---------- */
+body.flow #stage{display:block;overflow:auto;-webkit-overflow-scrolling:touch;bottom:58px}
+body.flow #deck{width:auto;height:auto;transform:none!important;box-shadow:none;min-height:100%}
+body.flow .slide{position:relative;inset:auto;padding:22px 18px 40px;font-size:16.5px;line-height:1.65;overflow:visible}
+body.flow .slide .body{zoom:1!important}
+body.flow .eb{font-size:12.5px;gap:10px;flex-wrap:wrap}
+body.flow .slide h2{font-size:24px;margin-bottom:16px}
+body.flow .slide h2 .en{display:block;margin:4px 0 0;font-size:14px}
+body.flow .body{display:flex;flex-direction:column;gap:22px}
+body.flow .col{gap:14px}
+body.flow .key,body.flow .note{font-size:15.5px;padding:12px 14px}
+body.flow .key::before,body.flow .note::before{font-size:11.5px}
+body.flow .small{font-size:15.5px} body.flow .xs{font-size:14px}
+body.flow .cards.c2,body.flow .cards.c3{grid-template-columns:minmax(0,1fr)}
+body.flow .card{font-size:15.5px;padding:12px 14px}
+body.flow .card h4{font-size:15px}
+body.flow .chip{font-size:13.5px;padding:1px 10px}
+body.flow table.tb{font-size:14px} body.flow table.tb thead th{font-size:13px}
+body.flow table.tb td:first-child{white-space:normal}
+body.flow .q p{font-size:15.5px;padding-left:44px} body.flow .q p::before{width:32px;height:24px;font-size:13px}
+body.flow .cover{flex-direction:column}
+body.flow .cover .l{padding:30px 18px 10px}
+body.flow .cover .r{width:auto;border-left:0;padding:10px 18px 30px}
+body.flow .cover .num{font-size:88px}
+body.flow .cover h1{font-size:40px} body.flow .cover .sub{font-size:18px} body.flow .cover .kick{font-size:13px}
+body.flow .cover .toc{grid-template-columns:minmax(0,1fr);font-size:14.5px}
+body.flow .cover .stat b{font-size:36px} body.flow .cover .stat span{font-size:12px}
+body.flow .cover .goals{font-size:14px} body.flow .cover .goals h3{font-size:12px}
+body.flow #bar{height:58px;gap:0} body.flow #bar .k,body.flow #bar .lbl{display:none}
+body.flow #bar button{padding:8px 12px;font-size:18px}

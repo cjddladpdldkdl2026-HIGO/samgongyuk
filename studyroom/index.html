@@ -1715,6 +1715,8 @@
         *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
 </style>
+<!-- 내 공부방 테마 (2026-12-07): 교수님판과 헷갈리지 않게 색·모양만 덮어씀. 지우면 원래 모습 -->
+<link rel="stylesheet" href="css/theme.css">
 </head>
 
 <body>
@@ -2622,8 +2624,7 @@ function renderAppShell() {
     sidebar.appendChild(sbHeader);
     sidebar.appendChild(el('div', 'pt-app-user-line', `👤 ${escapeHtml(state.userInfo.name)}님 학습 중${state.isAdminOverride ? ' · 관리자 모드' : ''}`));
 
-    // ---- 이용자 게시판 (v2.6.0) - 로그인한 누구나 ----
-    sidebar.appendChild(buildNavRow('💬 이용자 게시판', state.view.type === 'board', false, () => setView({ type: 'board' })));
+    // (내 공부방: 이용자 게시판 메뉴 지움 2026-12-07)
 
     // ---- 과목별 공부하기 (v2.1.0: 문제풀이 허용 학년과 같은 규칙으로 열림. 교시 > 과목 > 학습 도구 + 단원 트리) ----
     const studyLocked = !hasStudyAccess();
@@ -2654,57 +2655,7 @@ function renderAppShell() {
     if (!studyLocked && state.studyTree) renderStudyTreeLevel(state.studyTree, treeRoot);
     sidebar.appendChild(treeRoot);
 
-    // ---- 국가고시 문제풀이 ----
-    sidebar.appendChild(buildDivider());
-    const quizLocked = !hasQuizAccess();
-    const isExam = (key) => state.view.type === 'exam' && state.view.key === key;
-
-    sidebar.appendChild(buildLabelRow('📝 국가고시 문제풀이' + (quizLocked ? ' 🔒' : '')));
-
-    // 기출문제풀이 / 모의고사풀이는 접기/펴기 그룹 (v2.3.0). 풀이 중인 화면이 들어 있는 그룹은 자동으로 펼쳐짐
-    sidebar.appendChild(buildSidebarGroup('past', '📝 기출문제풀이', isExam('past1') || isExam('past2'), (box) => {
-        box.appendChild(buildLockableMenuRow('pt-study-level-1', '1교시', isExam('past1'), quizLocked, () => setView({ type: 'exam', key: 'past1' }), QUIZ_LOCK_MSG));
-        box.appendChild(buildLockableMenuRow('pt-study-level-1', '2교시', isExam('past2'), quizLocked, () => setView({ type: 'exam', key: 'past2' }), QUIZ_LOCK_MSG));
-    }, { wrapClass: 'pt-study-level-1', locked: quizLocked }));
-
-    const mockActive = ['mock1', 'mock2', 'case', 'image'].some(isExam);
-    sidebar.appendChild(buildSidebarGroup('mock', '🧪 모의고사풀이', mockActive, (box) => {
-        box.appendChild(buildLockableMenuRow('pt-study-level-1', '1교시', isExam('mock1'), quizLocked, () => setView({ type: 'exam', key: 'mock1' }), QUIZ_LOCK_MSG));
-        box.appendChild(buildLockableMenuRow('pt-study-level-1', '2교시', isExam('mock2'), quizLocked, () => setView({ type: 'exam', key: 'mock2' }), QUIZ_LOCK_MSG));
-        const p3 = el('div', 'pt-study-level-1');
-        const p3label = el('div', null, '모의고사 3교시' + (quizLocked ? ' 🔒' : '')); p3label.className = 'pt-study-node-row pt-menu-label';
-        p3.appendChild(p3label);
-        p3.appendChild(buildLockableMenuRow('pt-study-level-1', '케이스형', isExam('case'), quizLocked, () => setView({ type: 'exam', key: 'case' }), QUIZ_LOCK_MSG));
-        p3.appendChild(buildLockableMenuRow('pt-study-level-1', '이미지형', isExam('image'), quizLocked, () => setView({ type: 'exam', key: 'image' }), QUIZ_LOCK_MSG));
-        box.appendChild(p3);
-    }, { wrapClass: 'pt-study-level-1', locked: quizLocked }));
-
-    // (v2.4.0) 과목별 문제풀이 · 오답 다시 풀기 메뉴 제거
-    sidebar.appendChild(buildDivider());
-
-    // ---- 근육 / 뼈대 / 의학용어 ----
-    const muscleActive = state.view.type === 'muscleStudy' || state.view.type === 'muscle';
-    sidebar.appendChild(buildSidebarGroup('muscle', '💪 근육 공부하기', muscleActive, (box) => {
-        box.appendChild(buildLockableMenuRow('pt-study-level-1', '📖 공부하기', state.view.type === 'muscleStudy', false, () => setView({ type: 'muscleStudy' })));
-        box.appendChild(buildLockableMenuRow('pt-study-level-1', 'Level 1. 근육명 맞히기', state.view.type === 'muscle' && state.view.level === 1, false, () => setView({ type: 'muscle', level: 1 })));
-        box.appendChild(buildLockableMenuRow('pt-study-level-1', 'Level 2. 신경지배 맞히기', state.view.type === 'muscle' && state.view.level === 2, false, () => setView({ type: 'muscle', level: 2 })));
-    }));
-    sidebar.appendChild(buildNavRow('🦴 뼈대계 공부하기', state.view.type === 'skeleton', false, () => setView({ type: 'skeleton' })));
-    sidebar.appendChild(buildNavRow('💊 의학용어 카드', state.view.type === 'medical', false, () => setView({ type: 'medical' })));
-
-    // ---- 리포트 / 캘린더 / 관리자 ----
-    sidebar.appendChild(buildNavRow('📊 학습 리포트', state.view.type === 'report', false, () => setView({ type: 'report', tab: 'quiz' })));
-    sidebar.appendChild(buildNavRow('📅 학습 캘린더', state.view.type === 'calendar', false, () => setView({ type: 'calendar' })));
-    const adminLocked = !state.isAdminOverride;
-    sidebar.appendChild(buildNavRow('📈 이용자 현황', state.view.type === 'usageAnalytics', adminLocked,
-        () => setView({ type: 'usageAnalytics' }), '이용자 현황은 전체 학생의 기록을 다루는 관리자 전용 기능입니다.'));
-    if (state.isAdminOverride) {
-        sidebar.appendChild(buildNavRow('🛠️ 관리자 도구', state.view.type === 'admin', false, () => setView({ type: 'admin', tab: 'validate' })));
-    }
-
-    // ---- D-day / 계정 / 버전 ----
-    sidebar.appendChild(buildDivider());
-    renderSidebarDdayCard(sidebar);
+    // (내 공부방: 1교시 학습하기 아래 메뉴 — 문제풀이·근육·뼈대·의학용어·리포트·캘린더·이용자 현황·D-day — 지움 2026-12-07)
 
     const footer = el('div', 'pt-sidebar-footer');
     const links = el('div', 'pt-sidebar-footer-links');
@@ -2772,23 +2723,18 @@ function renderHomeContentPage(mainEl) {
     quick.appendChild(el('div', 'pt-quick-card-title', '🚀 빠른 시작'));
     const chips = el('div', 'pt-chip-row');
     const addChip = (label, onClick) => chips.appendChild(button('pt-chip', label, onClick));
-    if (hasQuizAccess()) {
-        addChip('기출문제 1교시', () => setView({ type: 'exam', key: 'past1' }));
-        addChip('기출문제 2교시', () => setView({ type: 'exam', key: 'past2' }));
-        addChip('모의고사 1교시', () => setView({ type: 'exam', key: 'mock1' }));
-        addChip('모의고사 2교시', () => setView({ type: 'exam', key: 'mock2' }));
-        addChip('3교시 케이스형', () => setView({ type: 'exam', key: 'case' }));
-        addChip('3교시 이미지형', () => setView({ type: 'exam', key: 'image' }));
-    }
-    // 과목별 공부하기 > 학습 도구 #1 기출문제 분석 (등록된 과목마다 칩 하나)
-    if (!studyLocked) (settings.slides || []).forEach(sl => addChip((studyToolOverride(sl.subject, sl.tool) ? studyToolPlainName(studyToolOverride(sl.subject, sl.tool)) + ' · ' : (sl.tool === 2 ? '모의고사 분석 · ' : '기출문제 분석 · ')) + sl.subject, () => openStudyTool(sl.subject, sl.tool || 1)));
-    addChip('근육 공부하기 (슬라이드)', () => setView({ type: 'muscleStudy' }));
-    addChip('근육명 맞히기', () => setView({ type: 'muscle', level: 1 }));
-    addChip('뼈대계 공부하기', () => setView({ type: 'skeleton' }));
-    addChip('의학용어 카드', () => setView({ type: 'medical' }));
-    addChip('학습 리포트', () => setView({ type: 'report', tab: 'quiz' }));
-    addChip('학습 캘린더', () => setView({ type: 'calendar' }));
-    addChip('💬 이용자 게시판', () => setView({ type: 'board' }));
+    // (내 공부방 2026-12-07) 빠른 시작 = 등록된 슬라이드만. 지운 메뉴(문제풀이·근육퀴즈·리포트·게시판 등)로 가는 칩은 뺌
+    const findSlideNode = (key, node) => {
+        node = node || state.studyTree;
+        if (!node) return null;
+        if (node.slideSubject === key) return node;
+        for (const k of node.order) { const f = findSlideNode(key, node.children[k]); if (f) return f; }
+        return null;
+    };
+    if (!studyLocked) (settings.slides || []).forEach(sl => addChip(sl.title, () => {
+        const n = findSlideNode(sl.key || sl.subject);
+        if (n) selectStudyNode(n); else ensureStudyTreeLoaded();
+    }));
     quick.appendChild(chips);
     mainEl.appendChild(quick);
 
@@ -2823,15 +2769,7 @@ function renderStudyContentPage(mainEl, node) {
         mainEl.appendChild(contentBox);
     }
     const children = node.order.map(key => node.children[key]);
-    if (node.depth === 1) {
-        renderStudySubjectTools(mainEl, children.filter(c => c.tool));
-        const units = children.filter(c => !c.tool);
-        if (units.length > 0) {
-            mainEl.appendChild(el('div', 'pt-section-subtitle pt-tool-units-title', '📖 단원별 학습 내용'));
-            mainEl.appendChild(buildStudyChildGrid(units));
-        }
-        return;
-    }
+    // (내 공부방 2026-12-07) 과목 화면도 슬라이드를 모두 카드로 보여 줌 (교수님판의 "기출문제 분석/모의고사 분석" 2칸 고정 카드 대신)
     if (children.length > 0) mainEl.appendChild(buildStudyChildGrid(children));
     else if (!node.content) mainEl.appendChild(el('div', 'pt-study-empty', '등록된 내용이 없습니다.'));
 }
@@ -2839,8 +2777,9 @@ function renderStudyContentPage(mainEl, node) {
 function buildStudyChildGrid(children) {
     const grid = el('div', 'pt-category-grid');
     children.forEach(child => {
-        const desc = child.slideSubject ? '슬라이드로 보기' : (child.order.length > 0 ? child.order.length + '개 항목' : (child.content ? '내용 보기' : ''));
-        grid.appendChild(buildCategoryCard(child.slideSubject ? '📽' : '📖', child.label, desc, () => selectStudyNode(child)));
+        const desc = child.slideSubject ? (child.slideDesc || '슬라이드로 보기') : (child.order.length > 0 ? child.order.length + '개 항목' : (child.content ? '내용 보기' : ''));
+        const icon = (child.label.match(/^\p{Extended_Pictographic}/u) || [child.slideSubject ? '📽' : '📖'])[0];
+        grid.appendChild(buildCategoryCard(icon, child.label.replace(/^\p{Extended_Pictographic}️?\s*/u, ''), desc, () => selectStudyNode(child)));
     });
     return grid;
 }
@@ -3576,7 +3515,8 @@ function buildStudyTree(sessions, rows, slides) {
                     slideSubject: sl.key || sl.subject,   // 서버 조회 키 (#2 부터 '과목명#mock')
                     slideSubjectName: sl.subject,         // 화면 표시용 과목명
                     highlight: !!(ov && ov.highlight), // 사이드바 노란 글씨 (STUDY_TOOL_LABEL_OVERRIDES)
-                    tool: sl.tool || 1 // 과목 화면 "학습 도구" 카드 번호 (STUDY_TOOLS 의 no)
+                    tool: sl.tool || 1, // 과목 화면 "학습 도구" 카드 번호 (STUDY_TOOLS 의 no)
+                    slideDesc: sl.desc || '' // (내 공부방) 과목 화면 카드의 설명 한 줄
                 };
                 subjectNode.order.push(label);
             });
@@ -4657,7 +4597,7 @@ async function renderStudySlidePage(mainEl, node) {
     head.appendChild(tools);
     mainEl.appendChild(head);
     mainEl.appendChild(el('div', 'pt-practice-hint pt-slide-hint',
-        '슬라이드를 한 번 클릭한 뒤 ← → 방향키(또는 화면 왼쪽/오른쪽 클릭, 스와이프)로 넘깁니다. 숫자 키로 해당 번호 슬라이드, Home/End 로 처음·끝 이동. 상단 배지 S/A/B/C 는 출제 빈도(기출 7개년 또는 모의고사 회차 기준)입니다.'));
+        '슬라이드를 한 번 누른 뒤 ← → 방향키(또는 아래 막대의 ‹ ›)로 넘겨요. 목차는 M, 전체화면은 F. 크게 보려면 오른쪽 위 "새 창에서 크게 보기".'));
 
     const wrap = el('div', 'pt-slide-wrap');
     const status = el('div', 'pt-slide-status', '슬라이드를 불러오는 중입니다... (처음 한 번만 받아오며, 이후에는 바로 열립니다)');
