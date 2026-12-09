@@ -735,7 +735,7 @@ window.PT_DATA.muscleUnits = [
       {
         id: 'popliteus', nameKo: '오금근', nameEn: 'Popliteus', src: [36],
         memo: ['열쇠 — 나사집 돌림기전', '안쪽'],
-        origin: '먼쪽 넙다리벼의 가쪽관절융기 뒤쪽면', insertion: '몸쪽 정강뼈의 뒤&안쪽',
+        origin: '먼쪽 넙다리뼈의 가쪽관절융기 뒤쪽면', insertion: '몸쪽 정강뼈의 뒤&안쪽',
         action: ['무릎관절 굽힘, 안쪽돌림'],
         nerve: '정강신경L5~S1',
         features: [
