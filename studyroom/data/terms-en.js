@@ -51,7 +51,7 @@ window.PT_DATA = window.PT_DATA || {};
     // ---- 인대 · 관절 ----
     ['황색인대', 'ligamentum flavum'], ['앞세로인대', 'anterior longitudinal ligament'], ['뒤세로인대', 'posterior longitudinal ligament'], ['날개인대', 'alar ligament'],
     ['목덜미인대', 'nuchal ligament'], ['엉덩넙다리인대', 'iliofemoral ligament'], ['두덩넙다리인대', 'pubofemoral ligament'], ['궁둥넙다리인대', 'ischiofemoral ligament'],
-    ['엉치가시인대', 'sacrospinous ligament'], ['안쪽곁인대', 'medial collateral ligament'], ['가쪽곁인대', 'lateral collateral ligament'], ['앞십자인대', 'anterior cruciate ligament'],
+    ['엉치가시인대', 'sacrospinous ligament'], ['곁인대', 'collateral ligament'], ['안쪽곁인대', 'medial collateral ligament'], ['가쪽곁인대', 'lateral collateral ligament'], ['앞십자인대', 'anterior cruciate ligament'],
     ['뒤십자인대', 'posterior cruciate ligament'], ['무릎인대', 'patellar ligament'], ['샅고랑인대', 'inguinal ligament'], ['가시사이인대', 'interspinous ligament'],
     ['부리봉우리인대', 'coracoacromial ligament'], ['돌림근띠', 'rotator cuff'], ['관절테두리', 'articular labrum'],
     ['엉덩관절', 'hip joint'], ['무릎관절', 'knee joint'], ['턱관절', 'temporomandibular joint'], ['엉치엉덩관절', 'sacroiliac joint'], ['복장갈비관절', 'sternocostal joint'],
