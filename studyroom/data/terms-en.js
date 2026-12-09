@@ -47,7 +47,7 @@ window.PT_DATA = window.PT_DATA || {};
     ['팔꿈치머리', 'olecranon'], ['척추뼈고리판', 'lamina'], ['위목덜미선', 'superior nuchal line'], ['종아리뼈머리', 'head of fibula'], ['가쪽관절융기', 'lateral condyle'],
     ['안쪽관절융기', 'medial condyle'], ['안쪽위관절융기', 'medial epicondyle'], ['앞결절', 'anterior tubercle'], ['뒤결절', 'posterior tubercle'], ['앞고리', 'anterior arch'],
     ['빗장밑동맥고랑', 'groove for subclavian artery'], ['위턱뼈거친면', 'maxillary tuberosity'], ['볼기근거친면', 'gluteal tuberosity'], ['두덩근선', 'pectineal line'],
-    ['위관절융기선', 'supracondylar line'], ['돌기사이능선', 'intertrochanteric crest'], ['넙다리뼈머리', 'head of femur'], ['관자우묵', 'temporal fossa'],
+    ['위관절융기선', 'supracondylar line'], ['돌기사이능선', 'intertrochanteric crest'], ['넙다리뼈머리', 'head of femur'], ['복장뼈자루', 'manubrium of sternum'], ['관자우묵', 'temporal fossa'],
     // ---- 인대 · 관절 ----
     ['황색인대', 'ligamentum flavum'], ['앞세로인대', 'anterior longitudinal ligament'], ['뒤세로인대', 'posterior longitudinal ligament'], ['날개인대', 'alar ligament'],
     ['목덜미인대', 'nuchal ligament'], ['엉덩넙다리인대', 'iliofemoral ligament'], ['두덩넙다리인대', 'pubofemoral ligament'], ['궁둥넙다리인대', 'ischiofemoral ligament'],
@@ -90,19 +90,33 @@ window.PT_DATA = window.PT_DATA || {};
   keys.sort(function (a, b) { return b.length - a.length; });
   var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
   var PART = '(?:이란|이다|이고|이며|에서|으로|까지|보다|의|은|는|이|가|을|를|과|와|에|로|도|만|인)?';
-  var RE = new RegExp('(?<![가-힣])(' + keys.map(esc).join('|') + ')(?=' + PART + '(?![가-힣])(?!\\s*[(（]))', 'g');
+  // 용어 바로 뒤에 한글 괄호가 오면 "굽힘(양쪽작용)" → "굽힘(flexion, 양쪽작용)" 처럼 합침. 영어 괄호가 이미 있으면 건드리지 않음.
+  var RE = new RegExp('(?<![가-힣])(' + keys.map(esc).join('|') + ')(?:([(])(?=[가-힣])|(?=' + PART + '(?![가-힣])(?![ ]*[(（][A-Za-z])))', 'g');
   function ann(s) {
     if (typeof s !== 'string') return s;
-    var seen = {};
-    return s.replace(RE, function (m, g, off) {
-      if (seen[m]) return m;
+    var seen = {}, skipUntil = -1;
+    return s.replace(RE, function (m, key, paren, off) {
+      if (off < skipUntil) return m;   // 방금 합친 한글 괄호 안은 건드리지 않음
+      if (seen[key]) return m;
       // 영어 설명 괄호 안(예: (coccyx, …))에서는 붙이지 않음
       var head = s.slice(0, off), lo = head.lastIndexOf('(');
       if (lo > head.lastIndexOf(')') && /[A-Za-z]/.test(head.charAt(lo + 1))) return m;
-      seen[m] = 1; return m + '(' + map[m] + ')';
+      seen[key] = 1;
+      if (paren) { var close = s.indexOf(')', off + key.length + 1); skipUntil = close < 0 ? s.length : close; }
+      return key + '(' + map[key] + (paren ? ', ' : ')');
     });
   }
   window.PT_DATA.termEn = ann;
+  // 근육 정리 슬라이드 글(이는곳 · 닿는곳 · 신경 · 작용 · 특징 · 단축 · 약화 · 메모 …)에도 같은 방식으로 붙임
+  var SKIP = { id: 1, name: 1, short: 1, chapter: 1, nameKo: 1, nameEn: 1, group: 1, src: 1, unit: 1 };
+  function deep(v, key) {
+    if (typeof v === 'string') return SKIP[key] ? v : ann(v);
+    if (Array.isArray(v)) return v.map(function (x) { return deep(x, key); });
+    if (v && typeof v === 'object') { Object.keys(v).forEach(function (k) { v[k] = deep(v[k], k); }); return v; }
+    return v;
+  }
+  if (window.PT_DATA.muscleUnits && !window.PT_DATA.__enMuscles) { window.PT_DATA.__enMuscles = 1; deep(window.PT_DATA.muscleUnits, ''); }
+  if (window.PT_DATA.chapterGoals && !window.PT_DATA.__enGoals) { window.PT_DATA.__enGoals = 1; deep(window.PT_DATA.chapterGoals, ''); }
   (window.PT_DATA.questions || []).forEach(function (q) {
     if (q.__en) return; q.__en = 1;
     q.q = ann(q.q);
