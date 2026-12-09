@@ -18,7 +18,7 @@
     slides: [{ subject: '근육 순환학습', key: 'muscle-units', title: '🔁 근육 순환학습', tool: 1, desc: '단원 목차 → 이론 → 문제풀이, 틀리면 이론으로' }]
   };
   var SLIDE_FILES = {
-    'muscle-units': { title: '근육 단원별 학습', brand: '내 공부방 · 1교시 기능해부학(근육)', data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js'], css: 'slides/slide.css', js: 'slides/slide.js' }
+    'muscle-units': { title: '근육 단원별 학습', brand: '내 공부방 · 1교시 기능해부학(근육)', data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js', 'data/terms-en.js'], css: 'slides/slide.css', js: 'slides/slide.js' }
   };
 
   var D0 = window.PT_DATA || {};
@@ -33,7 +33,7 @@
   D.muscleUnits.forEach(function (u, i) {
     var n = D.questions.filter(function (q) { return q.unit === u.id; }).length;
     CONFIG.slides.splice(i, 0, { subject: '근육 슬라이드', key: 'deck-' + u.id, title: '📖 ' + (i + 1) + '. ' + u.name, tool: 10 + i, desc: '근육 ' + u.muscles.length + '개 · 복습 질문 ' + n + '개' });
-    SLIDE_FILES['deck-' + u.id] = { kind: 'deck', unit: u.id, title: (i + 1) + '. ' + u.name, data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js'], css: 'slides/deck.css', js: 'slides/deck.js' };
+    SLIDE_FILES['deck-' + u.id] = { kind: 'deck', unit: u.id, title: (i + 1) + '. ' + u.name, data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js', 'data/terms-en.js'], css: 'slides/deck.css', js: 'slides/deck.js' };
   });
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
