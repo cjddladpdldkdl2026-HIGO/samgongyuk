@@ -307,3 +307,10 @@ window.PT_DATA.questions = [
     c: ['앞정강근', '짧은종아리근', '장딴지빗근', '긴엄지발가락폄근', '가자미근'], a: 1,
     ex: '긴·짧은종아리근은 발목관절의 가쪽 안정자로, 발목 삠 시 인대와 함께 손상될 수 있다.' }
 ];
+
+// 정답 번호가 ②에 몰리지 않게 보기 순서를 돌림 (이 파일의 문제만, 순서대로 ①→⑤ 차례)
+(function () {
+  function bal(q,t){var s=(q.a-t+5)%5;q.c=q.c.slice(s).concat(q.c.slice(0,s));q.a=t;}
+  var k = 0;
+  (window.PT_DATA.questions || []).forEach(function (q) { if (q.type !== 'short' && q.c && /^[A-Z]\d\d$/.test(q.id)) bal(q, k++ % 5); });
+})();
