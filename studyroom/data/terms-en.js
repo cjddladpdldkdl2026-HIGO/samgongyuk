@@ -69,7 +69,7 @@ window.PT_DATA = window.PT_DATA || {};
     ['목신경', 'cervical nerve'], ['뇌신경', 'cranial nerve'], ['모음근', 'adductor muscles'], ['씹기근', 'muscles of mastication'], ['작은가슴근', 'pectoralis minor'], ['위뒤톱니근', 'serratus posterior superior'], ['아래뒤톱니근', 'serratus posterior inferior'],
     ['깊은종아리신경', 'deep peroneal nerve'], ['얕은종아리신경', 'superficial peroneal nerve'], ['아래턱신경', 'mandibular nerve'], ['오른가로막신경', 'right phrenic nerve'],
     ['계상보행', 'steppage gait'], ['가로인대', 'transverse ligament'], ['원인대', 'ligament of head of femur'], ['척추후관절', 'zygapophysial joint'], ['융기관절', 'condylar joint'],
-    ['두덩뼈능선', 'pubic crest'], ['발허리뼈', 'metatarsal bones'], ['관절돌기', 'articular process'], ['갈비뼈연골', 'costal cartilage'], ['바깥뒤통수뼈융기', 'external occipital protuberance'],
+    ['두덩뼈능선', 'pubic crest'], ['발허리뼈', 'metatarsal bones'], ['관절돌기', 'articular process'], ['갈비연골', 'costal cartilage'], ['허리뼈의 꼭지돌기', 'mammillary process'], ['아래턱뼈 관절돌기', 'condylar process of mandible'], ['가쪽위관절융기', 'lateral epicondyle'], ['바깥뒤통수뼈융기', 'external occipital protuberance'],
     ['내림대동맥', 'descending aorta'], ['홀정맥', 'azygos vein'], ['아래대정맥', 'inferior vena cava'], ['대정맥구멍', 'caval opening'], ['식도구멍', 'esophageal hiatus'], ['대동맥구멍', 'aortic hiatus'],
     ['등허리널힘줄', 'thoracolumbar aponeurosis'], ['여덟째등뼈', 'eighth thoracic vertebra'],
     // ---- 그 밖의 구조 · 병 · 자세 ----
