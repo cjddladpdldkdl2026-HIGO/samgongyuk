@@ -10,7 +10,8 @@
   var QS = C.questions || [];
   var NUMS = ['①', '②', '③', '④', '⑤'];
   var CH = 'CHAPTER ' + C.no;
-  var KEY = 'mypt.kdeck.' + CID, AKEY = 'mypt.kdeck.ans.' + CID;
+  var QUIZ = !!window.KIN_QUIZ;
+  var KEY = 'mypt.kdeck.' + (QUIZ ? 'q.' : '') + CID, AKEY = 'mypt.kdeck.ans.' + CID;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function hl(s) { return esc(s).replace(/==([\s\S]+?)==/g, '<mark class="hl">$1</mark>').replace(/\n/g, '<br>'); }
@@ -21,7 +22,8 @@
   var S = [];
   function eb(sec, pg) { return '<div class="eb"><span class="ch">' + CH + '</span><span class="sec">' + esc(sec) + '</span>' + (pg ? '<span class="pg">' + esc(pg) + '</span>' : '') + '</div>'; }
 
-  // 1) 표지
+  // 1) 표지 (문제풀이 모드에서는 표지·주제·요약을 건너뜀)
+  if (!QUIZ) {
   var secs = []; (C.slides || []).forEach(function (s) { if (secs.indexOf(s.sec) < 0) secs.push(s.sec); });
   S.push({
     sec: '표지', t: C.name, cls: 'cover',
@@ -66,6 +68,7 @@
     }
   }
 
+  }
   // 4) 문제 (한 장에 1문제)
   var qStart = S.length;
   QS.forEach(function (q, k) {

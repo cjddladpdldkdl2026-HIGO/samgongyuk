@@ -13,7 +13,7 @@
     examDate: '2026-12-13',
     notice: '',
     // 교시 > 과목 (사이드바 "과목별 공부하기")
-    sessions: [{ session: '1교시', subjects: ['기능해부학 슬라이드', '기능해부학 순환학습'] }, { session: '2교시', subjects: ['임상운동학 슬라이드'] }],
+    sessions: [{ session: '1교시', subjects: ['기능해부학 슬라이드', '기능해부학 순환학습'] }, { session: '2교시', subjects: ['임상운동학 슬라이드', '임상운동학 문제풀이'] }],
     // 과목 안의 슬라이드. key 로 아래 SLIDE_FILES 를 찾는다 (단원 슬라이드는 아래에서 단원마다 자동으로 붙음)
     slides: [{ subject: '기능해부학 순환학습', key: 'muscle-units', title: '🔁 기능해부학 순환학습', tool: 1, desc: '단원 목차 → 이론 → 문제풀이, 틀리면 이론으로' }]
   };
@@ -40,6 +40,8 @@
   var KDATA = ['data/kin-k5.js', 'data/kin-k6.js', 'data/kin-k7.js', 'data/kin-k8.js'];
   KCH.forEach(function (c, i) {
     CONFIG.slides.push({ subject: '임상운동학 슬라이드', key: 'kin-' + c.id, title: '📗 ' + c.no + '장 ' + c.name, tool: 30 + i, desc: '주제 ' + (c.slides || []).length + '장 · 문제 ' + (c.questions || []).length + '개' });
+    CONFIG.slides.push({ subject: '임상운동학 문제풀이', key: 'kinq-' + c.id, title: '✎ ' + c.no + '장 ' + c.name + ' 문제', tool: 40 + i, desc: '5지선다 ' + (c.questions || []).length + '문제 · 누르면 바로 채점·해설' });
+    SLIDE_FILES['kinq-' + c.id] = { kind: 'kdeck', ch: c.id, quiz: true, title: c.no + '장 ' + c.name + ' 문제', data: KDATA, css: 'slides/deck.css', js: 'slides/kdeck.js' };
     SLIDE_FILES['kin-' + c.id] = { kind: 'kdeck', ch: c.id, title: c.no + '장 ' + c.name, data: KDATA, css: 'slides/deck.css', js: 'slides/kdeck.js' };
   });
   var LS = {
@@ -65,7 +67,7 @@
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@500;700&display=swap">' +
         '<link rel="stylesheet" href="' + abs(f.css) + '"></head><body>' +
         f.data.map(function (d) { return '<script src="' + abs(d) + '"></scr' + 'ipt>'; }).join('') +
-        '<script>window.KIN_CH=' + JSON.stringify(f.ch) + ';</scr' + 'ipt>' +
+        '<script>window.KIN_CH=' + JSON.stringify(f.ch) + ';window.KIN_QUIZ=' + (f.quiz ? 'true' : 'false') + ';</scr' + 'ipt>' +
         '<script src="' + abs(f.js) + '"></scr' + 'ipt></body></html>';
     }
     if (f.kind === 'deck') {
