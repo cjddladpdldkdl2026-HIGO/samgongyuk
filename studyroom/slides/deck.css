@@ -56,6 +56,8 @@ mark.hl{background:linear-gradient(transparent 58%,var(--hl) 58%);color:inherit;
 .note:not([data-h])::before{content:none}
 .note.warn{background:#fdf0ee;border-color:#f0c3b8}
 .note.warn::before{color:var(--coral)}
+.note.prof{background:#fff4e0;border-color:#f3c77a}
+.note.prof::before{color:#c2410c}
 .small{font-size:25px;line-height:1.55}
 .xs{font-size:21px;line-height:1.5;color:var(--ink2)}
 

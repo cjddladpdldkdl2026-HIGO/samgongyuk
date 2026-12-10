@@ -120,6 +120,7 @@
       body += '<div class="sl">' + (m.featuresStar ? '<span class="star">☆</span>' : '') + '특징</div><ul class="pts">' + m.features.map(function (f) { return '<li>' + hl(f) + '</li>'; }).join('') + '</ul>';
     }
     var aside = '';
+    if (m.prof && m.prof.length) aside += '<div class="tip prof"><b>⭐ 교수님 강조 (마지막 수업)</b><ul>' + m.prof.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     if (m.memo && m.memo.length) aside += '<div class="tip"><b>✍ 포인트 (손글씨 메모)</b><ul>' + m.memo.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     if (g) {
       aside += '<div class="grpbox"><b>' + (g.star ? '<span class="star">☆</span>' : '') + esc(g.name) + ' 공통</b>' +
@@ -146,7 +147,7 @@
       '<div class="s-body"><div>' + body + '</div>' + (aside ? '<div class="aside">' + aside + '</div>' : '') + '</div>' +
       '<div class="s-nav"><button class="btn" data-prev ' + (S.idx === 0 ? 'disabled' : '') + '>‹ 이전</button><div class="dots">' + dots + '</div>' +
       (S.idx < list.length - 1 ? '<button class="btn pri" data-next>다음 ›</button>' : '<button class="btn pri" data-step="quiz">문제풀이 →</button>') + '</div>' +
-      '</section></div><p class="kbd">키보드 ← → 로 넘기기 · 문제 칩을 누르면 그 문제부터 풉니다 · 사진 출처: 비둘기 ' + (m.src || []).join(', ') + '번</p>';
+      '</section></div><p class="kbd">키보드 ← → 로 넘기기 · 문제 칩을 누르면 그 문제부터 풉니다 · ' + ((m.src || []).length ? '사진 출처: 비둘기 ' + m.src.join(', ') + '번' : '출처: 교과서') + '</p>';
   }
 
   function quizHTML() {

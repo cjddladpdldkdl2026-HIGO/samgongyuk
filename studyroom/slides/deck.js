@@ -66,6 +66,7 @@
     var right = '';
     var key = marks([m.origin, m.insertion, m.nerve].concat(m.action || [], m.features || [], [m.shortening, m.weakness]));
     if (key.length) right += '<div class="key"><ul>' + key.slice(0, 4).map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></div>';
+    if (m.prof && m.prof.length) right += '<div class="note prof" data-h="⭐ 교수님 강조 (마지막 수업)">' + m.prof.map(esc).join('<br>') + '</div>';
     if (m.memo && m.memo.length) right += '<div class="note" data-h="✍ 손글씨 메모">' + m.memo.map(esc).join('<br>') + '</div>';
     if (m.shortening) right += '<div class="card m"><h4>단축</h4>' + hl(m.shortening) + '</div>';
     if (m.weakness) right += '<div class="card t"><h4>약화</h4>' + hl(m.weakness) + '</div>';
