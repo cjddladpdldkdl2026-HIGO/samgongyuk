@@ -35,7 +35,10 @@
       '<p class="xs" style="color:var(--ink2)">시험 범위: 교과서 ' + esc(C.pages || '') + ' (교수님 밑줄 사진이 있는 쪽)</p></div>'
   });
 
-  // 2) 주제 슬라이드
+  }
+  // 2) 주제 슬라이드 (문제풀이 모드에서도 만들어 두고 "관련 이론 다시 보기"에 씀)
+  var TP = [];
+  function words(t) { var o = {}; String(t).replace(/==/g, '').replace(/[가-힣]{2,}|[A-Za-z]{3,}/g, function (w) { o[w.toLowerCase()] = 1; }); return o; }
   (C.slides || []).forEach(function (s) {
     var left = '';
     if (s.items && s.items.length) left += '<ul class="small">' + s.items.map(function (x) { return '<li>' + hl(x) + '</li>'; }).join('') + '</ul>';
@@ -47,12 +50,17 @@
     var right = '';
     if (s.prof && s.prof.length) right += '<div class="note prof" data-h="⭐ 교수님 강조">' + s.prof.map(hl).join('<br>') + '</div>';
     if (s.tip) right += '<div class="note" data-h="🎓 선배 팁">' + hl(s.tip) + '</div>';
-    S.push({
-      sec: s.sec, t: s.t, pg: s.pg,
+    var pm = String(s.pg || '').match(/(\d{3})(?:\D+(\d{3}))?/);
+    TP.push({
+      sec: s.sec, t: s.t, pg: s.pg, lo: pm ? +pm[1] : 0, hi: pm ? +(pm[2] || pm[1]) : 0,
+      words: words(s.t + ' ' + (s.items || []).join(' ') + ' ' + (s.cards || []).map(function (c) { return c.h + ' ' + (c.items || []).join(' '); }).join(' ') + ' ' + (s.table ? s.table.rows.map(function (r) { return r.join(' '); }).join(' ') : '') + ' ' + (s.prof || []).join(' ')),
       html: eb(s.sec, s.pg) + '<h2>' + esc(s.t) + '</h2>' +
         (right ? '<div class="body split narrow"><div class="col">' + left + '</div><div class="col">' + right + '</div></div>' : '<div class="body">' + left + '</div>')
     });
   });
+  var tpStart = S.length;
+  if (!QUIZ) TP.forEach(function (t) { S.push(t); });
+  if (!QUIZ) {
 
   // 3) 한눈에 정리
   if (C.summary && C.summary.length) {
@@ -68,6 +76,19 @@
     }
   }
 
+  }
+  // 문제마다 관련 주제 슬라이드 (해설·출처의 첫 쪽수 → 그 쪽이 들어 있는 주제, 같은 큰 제목 우선)
+  function topicOf(q) {
+    var m = String((q.ex || '') + ' ' + (q.src || '')).match(/p\.\s?(\d{3})/), p = m ? +m[1] : 0, best = -1, bs = -1;
+    var qw = Object.keys(words(q.q + ' ' + q.c[q.a] + ' ' + (q.ex || '')));
+    TP.forEach(function (t, i) {
+      var sc = 0;
+      if (p && t.lo <= p && p <= t.hi) sc += 6; else if (p && Math.abs(p - t.lo) <= 1) sc += 2;
+      if (q.sec && t.sec === q.sec) sc += 2;
+      qw.forEach(function (w) { if (t.words[w]) sc += 0.6; });
+      if (sc > bs) { bs = sc; best = i; }
+    });
+    return best;
   }
   // 4) 문제 (한 장에 1문제)
   var qStart = S.length;
@@ -93,6 +114,7 @@
     '<button type="button" id="bNext" aria-label="다음 슬라이드"><span class="lbl">다음</span> ›</button><span class="sep"></span>' +
     '<button type="button" id="bQuiz" aria-label="문제로 바로 가기">✎ <span class="lbl">문제</span></button>' +
     '<button type="button" id="bFs" aria-label="전체화면 (F)">⛶ <span class="lbl">전체화면</span> <span class="k">F</span></button></div>' +
+    '<div id="th" hidden><div class="sheet" role="dialog" aria-label="관련 이론"><header><h2 id="thTitle"></h2><button type="button" id="thClose">닫기 ✕</button></header><div id="thBody"></div></div></div>' +
     '<div id="toc" hidden><div class="sheet" role="dialog" aria-label="목차"><header><h2>' + esc(C.no + '장 ' + C.name) + '</h2><button type="button" id="tocClose">닫기 ✕</button></header><nav class="list" id="tocList"></nav></div></div>';
 
   var $ = function (id) { return document.getElementById(id); };
@@ -112,7 +134,8 @@
     if (pick == null) { ex.hidden = true; ex.innerHTML = ''; return; }
     ex.hidden = false;
     ex.innerHTML = '<b class="' + (pick === q.a ? 'r' : 'w') + '">' + (pick === q.a ? '⭕ 정답!' : '❌ 오답 — 정답은 ' + NUMS[q.a]) + '</b> ' + hl(q.ex || '') +
-      ' <button type="button" class="kq-re" data-q="' + k + '">다시 풀기</button>';
+      ' <button type="button" class="kq-re" data-q="' + k + '">다시 풀기</button>' +
+      (TP.length ? ' <button type="button" class="kq-th' + (pick === q.a ? '' : ' hot') + '" data-q="' + k + '">📖 관련 이론 다시 보기</button>' : '');
   }
   function result() {
     var sl = slides[slides.length - 1], ok = 0, done = 0, wrong = [];
@@ -126,10 +149,24 @@
     var b = e.target.closest('.kq-c');
     if (b) { var k = +b.parentElement.dataset.q, q = QS[k]; if (ANS[q.id] == null) { ANS[q.id] = +b.dataset.j; saveAns(ANS); paint(k); } return; }
     var r = e.target.closest('.kq-re'); if (r) { delete ANS[QS[+r.dataset.q].id]; saveAns(ANS); paint(+r.dataset.q); return; }
+    var th = e.target.closest('.kq-th'); if (th) { openTheory(topicOf(QS[+th.dataset.q])); return; }
+    if (e.target.closest('#thClose') || e.target.id === 'th') { $('th').hidden = true; return; }
+    var tn = e.target.closest('.th-nav'); if (tn) { openTheory(+tn.dataset.i); return; }
     var g = e.target.closest('.kq-go'); if (g) { e.preventDefault(); show(+g.dataset.i); return; }
     if (e.target.closest('.kq-reset')) { ANS = {}; saveAns(ANS); QS.forEach(function (_, k) { paint(k); }); show(qStart); }
   });
 
+  // 관련 이론 창 (문제 화면 위에 띄움 → 닫으면 같은 문제로 돌아옴)
+  function openTheory(i) {
+    var t = TP[i]; if (!t) return;
+    $('thTitle').textContent = '📖 ' + t.t + (t.pg ? ' (' + t.pg + ')' : '');
+    $('thBody').innerHTML = '<section class="slide on th">' + t.html + '</section>' +
+      '<div class="th-foot">' + (i > 0 ? '<button type="button" class="th-nav" data-i="' + (i - 1) + '">‹ 앞 주제</button>' : '') +
+      '<button type="button" id="thBack">✎ 문제로 돌아가기</button>' +
+      (i < TP.length - 1 ? '<button type="button" class="th-nav" data-i="' + (i + 1) + '">뒤 주제 ›</button>' : '') + '</div>';
+    $('th').hidden = false; $('thBody').scrollTop = 0;
+    $('thBack').onclick = function () { $('th').hidden = true; };
+  }
   // 목차
   var lastSec = null, tocHtml = '';
   S.forEach(function (s, i) {
@@ -191,7 +228,7 @@
     else if (k === 'End') show(slides.length - 1);
     else if (k === 'm' || k === 'M') toc($('toc').hidden);
     else if (k === 'f' || k === 'F') fs();
-    else if (k === 'Escape') toc(false);
+    else if (k === 'Escape') { toc(false); $('th').hidden = true; }
   });
   var sx = null;
   $('stage').addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
