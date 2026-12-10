@@ -2102,7 +2102,7 @@ function studyActivityOf(view) {
         if (n.depth >= 2) return { content: '단원 학습', subject: n.path[1] || '', item: n.path.slice(2).join(' > ') };
         return null; // 교시·과목 목록 화면은 제외
     }
-    if (view.type === 'muscleStudy') return { content: '근육 공부하기', subject: '', item: '' };
+    if (view.type === 'muscleStudy') return { content: '기능해부학 공부하기', subject: '', item: '' };
     if (view.type === 'skeleton') return { content: '뼈대계 공부하기', subject: '', item: '' };
     if (view.type === 'medical') return { content: '의학용어 카드', subject: '', item: '' };
     return null;
@@ -2719,7 +2719,7 @@ function renderHomeContentPage(mainEl) {
     hero.appendChild(el('div', 'pt-hero-eyebrow', 'PTX+AI · 삼공육'));
     hero.appendChild(el('div', 'pt-hero-title', '그 어떤 교수님에게도 비밀이에요 🤫'));
     hero.appendChild(el('div', 'pt-hero-sub', '이야~ 내가 하다하다 이런 뻘짓을 다하는거보니 어지간히 공부가 하기싫은가 보다.. 젠장젠장.. 주여 저더러 어쩌라고...아.. 그때 아차차 하고 튀었어야 해는데..'));
-    hero.appendChild(el('div', 'pt-hero-badge', '물리치료과 근육 공부 · 삼공육'));
+    hero.appendChild(el('div', 'pt-hero-badge', '물리치료과 기능해부학 · 삼공육'));
     mainEl.appendChild(hero);
 
     if (settings.notice) mainEl.appendChild(el('div', 'pt-notice-box', escapeHtml(settings.notice)));
@@ -3863,7 +3863,7 @@ async function renderMuscleView(mainEl) {
     const levelConfig = MUSCLE_LEVEL_CONFIG[level];
 
     if (!state.muscleCache) {
-        mainEl.appendChild(el('div', 'pt-app-page-title', `💪 근육 공부하기 - ${levelConfig.label}`));
+        mainEl.appendChild(el('div', 'pt-app-page-title', `💪 기능해부학 공부하기 - ${levelConfig.label}`));
         mainEl.appendChild(el('div', 'pt-loading-plain', '근육 데이터를 불러오는 중입니다...'));
         const { regions, error } = await fetchMuscleData();
         state.muscleCache = { regions, error };
@@ -3873,7 +3873,7 @@ async function renderMuscleView(mainEl) {
     mainEl.innerHTML = '';
 
     if (state.muscleCache.error) {
-        mainEl.appendChild(el('div', 'pt-app-page-title', `💪 근육 공부하기 - ${levelConfig.label}`));
+        mainEl.appendChild(el('div', 'pt-app-page-title', `💪 기능해부학 공부하기 - ${levelConfig.label}`));
         mainEl.appendChild(el('div', 'pt-app-page-subtitle', escapeHtml(state.muscleCache.error)));
         return;
     }
@@ -3887,7 +3887,7 @@ async function renderMuscleView(mainEl) {
 
 // 근육위치(부위) 선택 화면
 function renderMuscleRegionSelect(mainEl, level, levelConfig) {
-    mainEl.appendChild(el('div', 'pt-app-page-title', `💪 근육 공부하기 - ${levelConfig.label}`));
+    mainEl.appendChild(el('div', 'pt-app-page-title', `💪 기능해부학 공부하기 - ${levelConfig.label}`));
     mainEl.appendChild(el('div', 'pt-app-page-subtitle', levelConfig.pageSubtitle));
 
     if (level === 1) {
@@ -4380,7 +4380,7 @@ async function renderSkeletonSessionScreen(mainEl) {
 ========================================== */
 async function renderMuscleStudyView(mainEl) {
     if (!state.muscleCache) {
-        mainEl.appendChild(el('div', 'pt-app-page-title', '💪 근육 공부하기 - 공부하기'));
+        mainEl.appendChild(el('div', 'pt-app-page-title', '💪 기능해부학 공부하기 - 공부하기'));
         mainEl.appendChild(el('div', 'pt-loading-plain', '근육 데이터를 불러오는 중입니다...'));
         const { regions, error } = await fetchMuscleData();
         state.muscleCache = { regions, error };
@@ -4388,7 +4388,7 @@ async function renderMuscleStudyView(mainEl) {
     if (state.view.type !== 'muscleStudy') return;
     mainEl.innerHTML = '';
 
-    mainEl.appendChild(el('div', 'pt-app-page-title', '💪 근육 공부하기 - 공부하기'));
+    mainEl.appendChild(el('div', 'pt-app-page-title', '💪 기능해부학 공부하기 - 공부하기'));
     mainEl.appendChild(el('div', 'pt-app-page-subtitle', '부위를 고른 뒤 슬라이드를 넘기며 그림과 함께 이는곳 · 닿는곳 · 신경지배 · 작용을 공부하세요.'));
 
     if (state.muscleCache.error) {

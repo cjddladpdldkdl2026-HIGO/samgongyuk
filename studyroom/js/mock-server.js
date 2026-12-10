@@ -13,12 +13,12 @@
     examDate: '2026-12-13',
     notice: '',
     // 교시 > 과목 (사이드바 "과목별 공부하기")
-    sessions: [{ session: '1교시', subjects: ['근육 슬라이드', '근육 순환학습'] }],
+    sessions: [{ session: '1교시', subjects: ['기능해부학 슬라이드', '기능해부학 순환학습'] }],
     // 과목 안의 슬라이드. key 로 아래 SLIDE_FILES 를 찾는다 (단원 슬라이드는 아래에서 단원마다 자동으로 붙음)
-    slides: [{ subject: '근육 순환학습', key: 'muscle-units', title: '🔁 근육 순환학습', tool: 1, desc: '단원 목차 → 이론 → 문제풀이, 틀리면 이론으로' }]
+    slides: [{ subject: '기능해부학 순환학습', key: 'muscle-units', title: '🔁 기능해부학 순환학습', tool: 1, desc: '단원 목차 → 이론 → 문제풀이, 틀리면 이론으로' }]
   };
   var SLIDE_FILES = {
-    'muscle-units': { title: '근육 단원별 학습', brand: '내 공부방 · 1교시 기능해부학(근육)', data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js', 'data/questions-prof.js', 'data/terms-en.js'], css: 'slides/slide.css', js: 'slides/slide.js' }
+    'muscle-units': { title: '기능해부학 단원별 학습', brand: '내 공부방 · 1교시 기능해부학', data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js', 'data/questions-prof.js', 'data/terms-en.js'], css: 'slides/slide.css', js: 'slides/slide.js' }
   };
 
   var D0 = window.PT_DATA || {};
@@ -32,7 +32,7 @@
   // 교과서식 단원 슬라이드 (에크만 장 슬라이드 같은 것): 보이는 단원마다 1개씩 "근육 슬라이드" 아래에 붙임
   D.muscleUnits.forEach(function (u, i) {
     var n = D.questions.filter(function (q) { return q.unit === u.id; }).length;
-    CONFIG.slides.splice(i, 0, { subject: '근육 슬라이드', key: 'deck-' + u.id, title: '📖 ' + (i + 1) + '. ' + u.name, tool: 10 + i, desc: '근육 ' + u.muscles.length + '개 · 복습 질문 ' + n + '개' });
+    CONFIG.slides.splice(i, 0, { subject: '기능해부학 슬라이드', key: 'deck-' + u.id, title: '📖 ' + (i + 1) + '. ' + u.name, tool: 10 + i, desc: '근육 ' + u.muscles.length + '개 · 복습 질문 ' + n + '개' });
     SLIDE_FILES['deck-' + u.id] = { kind: 'deck', unit: u.id, title: (i + 1) + '. ' + u.name, data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js', 'data/questions-prof.js', 'data/terms-en.js'], css: 'slides/deck.css', js: 'slides/deck.js' };
   });
   var LS = {
