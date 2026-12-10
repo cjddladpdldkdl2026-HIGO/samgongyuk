@@ -13,7 +13,7 @@
     examDate: '2026-12-13',
     notice: '',
     // 교시 > 과목 (사이드바 "과목별 공부하기")
-    sessions: [{ session: '1교시', subjects: ['기능해부학 슬라이드', '기능해부학 순환학습'] }],
+    sessions: [{ session: '1교시', subjects: ['기능해부학 슬라이드', '기능해부학 순환학습'] }, { session: '2교시', subjects: ['임상운동학 슬라이드'] }],
     // 과목 안의 슬라이드. key 로 아래 SLIDE_FILES 를 찾는다 (단원 슬라이드는 아래에서 단원마다 자동으로 붙음)
     slides: [{ subject: '기능해부학 순환학습', key: 'muscle-units', title: '🔁 기능해부학 순환학습', tool: 1, desc: '단원 목차 → 이론 → 문제풀이, 틀리면 이론으로' }]
   };
@@ -35,6 +35,13 @@
     CONFIG.slides.splice(i, 0, { subject: '기능해부학 슬라이드', key: 'deck-' + u.id, title: '📖 ' + (i + 1) + '. ' + u.name, tool: 10 + i, desc: '근육 ' + u.muscles.length + '개 · 복습 질문 ' + n + '개' });
     SLIDE_FILES['deck-' + u.id] = { kind: 'deck', unit: u.id, title: (i + 1) + '. ' + u.name, data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js', 'data/questions-prof.js', 'data/terms-en.js'], css: 'slides/deck.css', js: 'slides/deck.js' };
   });
+  // 임상운동학 (2교시): 장마다 슬라이드 1개 (주제 슬라이드 + 문제)
+  var KCH = ((window.KIN || {}).chapters || []).slice().sort(function (a, b) { return a.no - b.no; });
+  var KDATA = ['data/kin-k5.js', 'data/kin-k6.js', 'data/kin-k7.js', 'data/kin-k8.js'];
+  KCH.forEach(function (c, i) {
+    CONFIG.slides.push({ subject: '임상운동학 슬라이드', key: 'kin-' + c.id, title: '📗 ' + c.no + '장 ' + c.name, tool: 30 + i, desc: '주제 ' + (c.slides || []).length + '장 · 문제 ' + (c.questions || []).length + '개' });
+    SLIDE_FILES['kin-' + c.id] = { kind: 'kdeck', ch: c.id, title: c.no + '장 ' + c.name, data: KDATA, css: 'slides/deck.css', js: 'slides/kdeck.js' };
+  });
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 무시 */ } }
@@ -52,6 +59,15 @@
   // 슬라이드 HTML 만들기 (iframe srcdoc 으로 들어감 → 주소는 절대주소로)
   function slideHtml(key) {
     var f = SLIDE_FILES[key]; if (!f) return '';
+    if (f.kind === 'kdeck') {
+      return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+        '<title>' + f.title + '</title>' +
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@500;700&display=swap">' +
+        '<link rel="stylesheet" href="' + abs(f.css) + '"></head><body>' +
+        f.data.map(function (d) { return '<script src="' + abs(d) + '"></scr' + 'ipt>'; }).join('') +
+        '<script>window.KIN_CH=' + JSON.stringify(f.ch) + ';</scr' + 'ipt>' +
+        '<script src="' + abs(f.js) + '"></scr' + 'ipt></body></html>';
+    }
     if (f.kind === 'deck') {
       return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
         '<title>' + f.title + '</title>' +
@@ -84,6 +100,13 @@
         chapter: ui >= 0 ? units[ui].name : '', publisher: q.src || '자작'
       };
     });
+  }
+
+  // 임상운동학 문제 → 모의고사 2교시 형식 (장마다 1회)
+  function kinExamRows() {
+    var rows = [];
+    KCH.forEach(function (c) { (c.questions || []).forEach(function (q) { rows.push({ id: 'kin_' + q.id, year: '2026', round: String(c.no), number: q.id, question: q.q, choices: q.c, answer: q.a, explanation: q.ex, chapter: c.no + '장 ' + c.name, publisher: q.src || '자작' }); }); });
+    return rows;
   }
 
   // 근육 데이터 → 교수님 "근육 공부하기" 형식
@@ -138,7 +161,7 @@
     getMedicalTerms: function () { return []; },
 
     getPastExamData: function () { return []; },
-    getMockPeriodData: function (t, period) { return period === 1 ? myExamRows() : []; },
+    getMockPeriodData: function (t, period) { return period === 1 ? myExamRows() : period === 2 ? kinExamRows() : []; },
     getPracticalExamData: function () { return []; },
     getPracticalImageData: function () { return []; },
 

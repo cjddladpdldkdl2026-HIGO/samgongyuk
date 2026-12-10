@@ -151,3 +151,17 @@ body.flow .cover .stat b{font-size:36px} body.flow .cover .stat span{font-size:1
 body.flow .cover .goals{font-size:14px} body.flow .cover .goals h3{font-size:12px}
 body.flow #bar{height:58px;gap:0} body.flow #bar .k,body.flow #bar .lbl{display:none}
 body.flow #bar button{padding:8px 12px;font-size:18px}
+/* 임상운동학 문제 슬라이드 (kdeck.js) */
+h2.kq-q{font-size:44px;line-height:1.4;margin-bottom:24px}
+.kq{display:flex;flex-direction:column;gap:14px}
+.kq-c{display:flex;gap:16px;align-items:flex-start;text-align:left;font:inherit;font-size:30px;line-height:1.45;padding:16px 24px;border:2px solid var(--note-line);border-radius:12px;background:#fff;cursor:pointer;color:inherit}
+.kq-c:hover{border-color:var(--gold)}
+.kq-n{flex:none;font-weight:800;color:var(--gold)}
+.kq-c.ok{background:#e8f6ec;border-color:#3d9a5b}
+.kq-c.no{background:#fdf0ee;border-color:var(--coral)}
+.kq-c.dim{opacity:.55}
+.kq-ex{margin-top:20px;font-size:26px;line-height:1.55;background:var(--note-bg);border:1px solid var(--note-line);border-radius:10px;padding:14px 20px}
+.kq-ex b.r{color:#2f7d47}.kq-ex b.w{color:var(--coral)}
+.kq-re,.kq-reset{font:inherit;font-size:22px;margin-left:10px;padding:4px 14px;border-radius:8px;border:1px solid var(--note-line);background:#fff;cursor:pointer}
+.kq-result .toc a{display:inline-block;margin:6px 10px 6px 0;font-size:26px}
+body.flow h2.kq-q{font-size:20px}body.flow .kq-c{font-size:16px;padding:10px 12px}body.flow .kq-ex{font-size:15px}
