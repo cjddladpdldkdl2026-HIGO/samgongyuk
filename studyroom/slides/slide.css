@@ -207,3 +207,5 @@ mark.hl{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;
   .result{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:no-preference){.fade{animation:fade .22s ease-out}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
+/* 임상운동학 순환학습: 주제 목록의 큰 제목 줄 */
+.stbl tr.secrow td{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--accent,#1f8f73);padding-top:12px;background:transparent;cursor:default}
