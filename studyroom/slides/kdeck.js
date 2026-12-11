@@ -38,6 +38,10 @@
   }
   // 2) 주제 슬라이드 (문제풀이 모드에서도 만들어 두고 "관련 이론 다시 보기"에 씀)
   var TP = [];
+  function figs(cid, i) {
+    var f = ((window.KIN_FIGS || {})[cid] || {})[i]; if (!f || !f.length) return '';
+    return '<div class="kfigs">' + f.map(function (x) { return '<figure class="kfig"><img src="' + esc(x.src) + '" alt="' + esc(x.cap) + '"><figcaption>' + esc(x.cap) + ' <span>(교과서 ' + x.p + '쪽)</span></figcaption></figure>'; }).join('') + '</div>';
+  }
   function words(t) { var o = {}; String(t).replace(/==/g, '').replace(/[가-힣]{2,}|[A-Za-z]{3,}/g, function (w) { o[w.toLowerCase()] = 1; }); return o; }
   (C.slides || []).forEach(function (s) {
     var left = '';
@@ -47,6 +51,7 @@
     }).join('') + '</div>';
     if (s.table && s.table.rows) left += '<table class="tb"><thead><tr>' + s.table.head.map(function (h) { return '<th>' + hl(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       s.table.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + hl(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+    left += figs(C.id, TP.length);
     var right = '';
     if (s.prof && s.prof.length) right += '<div class="note prof" data-h="⭐ 교수님 강조">' + s.prof.map(hl).join('<br>') + '</div>';
     if (s.tip) right += '<div class="note" data-h="🎓 선배 팁">' + hl(s.tip) + '</div>';

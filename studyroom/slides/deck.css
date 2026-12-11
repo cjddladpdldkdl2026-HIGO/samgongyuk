@@ -184,3 +184,10 @@ body.flow h2.kq-q{font-size:20px}body.flow .kq-c{font-size:16px;padding:10px 12p
 .th-foot{display:flex;gap:10px;justify-content:center;padding:10px 0 28px}
 #thBack{background:var(--gold)!important;color:#fff;border-color:var(--gold)!important;font-weight:700}
 body.flow .kq-th{font-size:14px}
+/* 교과서 그림 (임상운동학) */
+.kfigs{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px}
+.kfig{margin:0;flex:1 1 380px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.kfig img{display:block;max-width:100%;max-height:430px;margin:0 auto;object-fit:contain}
+.kfig figcaption{font-size:20px;color:var(--ink2);margin-top:6px;line-height:1.4}.kfig figcaption span{color:var(--mute)}
+#th .kfig img{max-height:none}#th .kfig figcaption{font-size:13px}
+body.flow .kfig img{max-height:none}body.flow .kfig figcaption{font-size:13px}

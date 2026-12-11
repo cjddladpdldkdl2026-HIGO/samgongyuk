@@ -37,7 +37,7 @@
   });
   // 임상운동학 (2교시): 장마다 슬라이드 1개 (주제 슬라이드 + 문제)
   var KCH = ((window.KIN || {}).chapters || []).slice().sort(function (a, b) { return a.no - b.no; });
-  var KDATA = ['data/kin-k5.js', 'data/kin-k6.js', 'data/kin-k7.js', 'data/kin-k8.js'];
+  var KDATA = ['data/kin-k5.js', 'data/kin-k6.js', 'data/kin-k7.js', 'data/kin-k8.js', 'data/kin-figs.js'];
   if (KCH.length) {
     CONFIG.slides.push({ subject: '임상운동학 순환학습', key: 'kin-cycle', title: '🔁 임상운동학 순환학습', tool: 2, desc: '장 목차 → 이론 → 문제풀이, 틀리면 이론으로' });
     SLIDE_FILES['kin-cycle'] = { title: '임상운동학 순환학습', brand: '내 공부방 · 2교시 임상운동학', side: '주제 목록·진도', data: KDATA, css: 'slides/slide.css', js: 'slides/kcycle.js' };
@@ -66,7 +66,7 @@
   function slideHtml(key) {
     var f = SLIDE_FILES[key]; if (!f) return '';
     if (f.kind === 'kdeck') {
-      return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+      return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><base href="' + abs('./') + '"><meta name="viewport" content="width=device-width, initial-scale=1">' +
         '<title>' + f.title + '</title>' +
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@500;700&display=swap">' +
         '<link rel="stylesheet" href="' + abs(f.css) + '"></head><body>' +
@@ -83,7 +83,7 @@
         '<script>window.DECK_UNIT=' + JSON.stringify(f.unit) + ';</scr' + 'ipt>' +
         '<script src="' + abs(f.js) + '"></scr' + 'ipt></body></html>';
     }
-    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><base href="' + abs('./') + '"><meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<title>' + f.title + '</title>' +
       '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">' +
       '<link rel="stylesheet" href="' + abs(f.css) + '"></head><body>' +
