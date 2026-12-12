@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var CHS = ((window.KIN || {}).chapters || []).slice().sort(function (a, b) { return a.no - b.no; });
+  if ((window.KIN || {}).final) CHS.push(window.KIN.final);   // 9장 기말고사
   var KEY = 'mypt.kcycle.v1';
   var NUMS = ['①', '②', '③', '④', '⑤'];
 
@@ -41,7 +42,7 @@
         qw.forEach(function (w) { if (t._w[w]) sc += 0.6; });
         if (sc > bs) { bs = sc; best = i; }
       });
-      q._t = best;
+      q._t = q._fixed != null ? q._fixed : best;
     });
   });
   function qsOf(c) { return c.questions || []; }
@@ -128,7 +129,7 @@
     if (s.cards && s.cards.length) body += s.cards.map(function (x) { return '<div class="grpbox"><b>' + hl(x.h) + '</b>' + (x.items || []).map(function (y) { return '<p>· ' + hl(y) + '</p>'; }).join('') + '</div>'; }).join('');
     if (s.table && s.table.rows) body += '<table class="stab"><thead><tr>' + s.table.head.map(function (h) { return '<th>' + hl(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       s.table.rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + hl(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
-    var fg = ((window.KIN_FIGS || {})[c.id] || {})[S.idx] || [];
+    var fk = s._fig || [c.id, S.idx], fg = ((window.KIN_FIGS || {})[fk[0]] || {})[fk[1]] || [];
     if (fg.length) body += '<div class="kfigs">' + fg.map(function (x) { return '<figure class="kfig"><img src="' + esc(x.src) + '" alt="' + esc(x.cap) + '"><figcaption>' + esc(x.cap) + ' <span>(교과서 ' + x.p + '쪽)</span></figcaption></figure>'; }).join('') + '</div>';
     var aside = '';
     if (s.prof && s.prof.length) aside += '<div class="tip prof"><b>⭐ 교수님 강조</b><ul>' + s.prof.map(function (x) { return '<li>' + hl(x) + '</li>'; }).join('') + '</ul></div>';

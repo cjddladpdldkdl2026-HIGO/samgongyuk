@@ -13,7 +13,7 @@
     examDate: '2026-12-13',
     notice: '',
     // 교시 > 과목 (사이드바 "과목별 공부하기")
-    sessions: [{ session: '1교시', subjects: ['기능해부학 슬라이드', '기능해부학 순환학습'] }, { session: '2교시', subjects: ['임상운동학 슬라이드', '임상운동학 순환학습', '임상운동학 문제풀이'] }],
+    sessions: [{ session: '1교시', subjects: ['기능해부학 슬라이드', '기능해부학 순환학습'] }, { session: '2교시', subjects: ['임상운동학 기말고사', '임상운동학 슬라이드', '임상운동학 순환학습', '임상운동학 문제풀이'] }],
     // 과목 안의 슬라이드. key 로 아래 SLIDE_FILES 를 찾는다 (단원 슬라이드는 아래에서 단원마다 자동으로 붙음)
     slides: [{ subject: '기능해부학 순환학습', key: 'muscle-units', title: '🔁 기능해부학 순환학습', tool: 1, desc: '단원 목차 → 이론 → 문제풀이, 틀리면 이론으로' }]
   };
@@ -37,10 +37,15 @@
   });
   // 임상운동학 (2교시): 장마다 슬라이드 1개 (주제 슬라이드 + 문제)
   var KCH = ((window.KIN || {}).chapters || []).slice().sort(function (a, b) { return a.no - b.no; });
-  var KDATA = ['data/kin-k5.js', 'data/kin-k6.js', 'data/kin-k7.js', 'data/kin-k8.js', 'data/kin-figs.js'];
+  var KDATA = ['data/kin-k5.js', 'data/kin-k6.js', 'data/kin-k7.js', 'data/kin-k8.js', 'data/kin-final.js', 'data/kin-figs.js'];
   if (KCH.length) {
     CONFIG.slides.push({ subject: '임상운동학 순환학습', key: 'kin-cycle', title: '🔁 임상운동학 순환학습', tool: 2, desc: '장 목차 → 이론 → 문제풀이, 틀리면 이론으로' });
     SLIDE_FILES['kin-cycle'] = { title: '임상운동학 순환학습', brand: '내 공부방 · 2교시 임상운동학', side: '주제 목록·진도', data: KDATA, css: 'slides/slide.css', js: 'slides/kcycle.js' };
+  }
+  var FIN = (window.KIN || {}).final;
+  if (FIN) {
+    CONFIG.slides.push({ subject: '임상운동학 기말고사', key: 'kinq-final', title: '🎯 9장 기말고사 — 교수님 힌트 ' + FIN.hints + '개', tool: 3, desc: '힌트 순서대로 ' + FIN.questions.length + '문제 · 누르면 바로 채점·해설' });
+    SLIDE_FILES['kinq-final'] = { kind: 'kdeck', ch: 'final', quiz: true, title: '임상운동학 기말고사', data: KDATA, css: 'slides/deck.css', js: 'slides/kdeck.js' };
   }
   KCH.forEach(function (c, i) {
     CONFIG.slides.push({ subject: '임상운동학 슬라이드', key: 'kin-' + c.id, title: '📗 ' + c.no + '장 ' + c.name, tool: 30 + i, desc: '주제 ' + (c.slides || []).length + '장 · 문제 ' + (c.questions || []).length + '개' });
