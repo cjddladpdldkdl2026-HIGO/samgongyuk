@@ -5,7 +5,7 @@
   'use strict';
   var CHS = ((window.KIN || {}).chapters || []).slice().sort(function (a, b) { return a.no - b.no; });
   var CID = window.KIN_CH || (CHS[0] && CHS[0].id);
-  var C = CID === 'final' ? (window.KIN || {}).final : CHS.filter(function (c) { return c.id === CID; })[0];
+  var C = CID === 'final' ? (window.KIN || {}).final : String(CID).indexOf('final-') === 0 ? ((window.KIN || {}).finals || {})[CID] : CHS.filter(function (c) { return c.id === CID; })[0];
   if (!C) { document.body.textContent = '장을 찾지 못했어요: ' + CID; return; }
   var QS = C.questions || [];
   var NUMS = ['①', '②', '③', '④', '⑤'];

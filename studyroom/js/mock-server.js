@@ -46,6 +46,12 @@
   if (FIN) {
     CONFIG.slides.push({ subject: '임상운동학 기말고사', key: 'kinq-final', title: '🎯 9장 기말고사 — 교수님 힌트 ' + FIN.hints + '개', tool: 3, desc: '힌트 순서대로 ' + FIN.questions.length + '문제 · 누르면 바로 채점·해설' });
     SLIDE_FILES['kinq-final'] = { kind: 'kdeck', ch: 'final', quiz: true, title: '임상운동학 기말고사', data: KDATA, css: 'slides/deck.css', js: 'slides/kdeck.js' };
+    // 같은 기말고사 문제를 장별로 나눈 것 (위 힌트 순서 기말고사 아래에)
+    Object.keys((window.KIN || {}).finals || {}).forEach(function (fid, i) {
+      var F = window.KIN.finals[fid];
+      CONFIG.slides.push({ subject: '임상운동학 기말고사', key: 'kinq-' + fid, title: '🎯 기말고사 · ' + F.no + '장 ' + F.name.replace(' 기말고사', ''), tool: 4 + i, desc: F.no + '장 문제만 ' + F.questions.length + '개 · 누르면 바로 채점·해설' });
+      SLIDE_FILES['kinq-' + fid] = { kind: 'kdeck', ch: fid, quiz: true, title: F.no + '장 ' + F.name, data: KDATA, css: 'slides/deck.css', js: 'slides/kdeck.js' };
+    });
   }
   KCH.forEach(function (c, i) {
     CONFIG.slides.push({ subject: '임상운동학 슬라이드', key: 'kin-' + c.id, title: '📗 ' + c.no + '장 ' + c.name, tool: 30 + i, desc: '주제 ' + (c.slides || []).length + '장 · 문제 ' + (c.questions || []).length + '개' });
