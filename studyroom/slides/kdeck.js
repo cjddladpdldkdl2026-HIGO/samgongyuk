@@ -323,16 +323,19 @@
   }
 
   function isFlow() { return window.innerWidth < 760; }
+  // 문제풀이 모드는 큰 슬라이드를 줄여 보이지 않고, 화면 폭에 맞춰 글자가 흐르게 (글씨가 작아지지 않게)
+  function noScale() { return isFlow() || QUIZ; }
   function scale() {
     document.body.classList.toggle('flow', isFlow());
     var deck = $('deck');
-    if (isFlow()) { deck.style.transform = ''; return; }
+    document.body.classList.toggle('qflow', QUIZ && !isFlow());
+    if (noScale()) { deck.style.transform = ''; return; }
     var st = $('stage'); var s = Math.min(st.clientWidth / 1920, st.clientHeight / 1080);
     deck.style.transform = 'scale(' + s + ')';
   }
   var FIT = '.body, .cards, table.tb, .l, .r, .kq-main';
   function fitSlide(sl) {
-    if (!sl || isFlow()) return;
+    if (!sl || noScale()) return;
     var parts = [].slice.call(sl.querySelectorAll(FIT));
     parts.forEach(function (p) { p.style.zoom = ''; });
     var z = 1, guard = 0;
@@ -351,7 +354,7 @@
     try { localStorage.setItem(KEY, cur); } catch (e) { /* 무시 */ }
     fitSlide(slides[cur]);
     updNav(); updSide();
-    if (isFlow()) $('stage').scrollTop = 0;
+    if (noScale()) $('stage').scrollTop = 0;
   }
   function toc(open) { $('toc').hidden = !open; if (open) { var c = document.querySelector('#tocList a.cur'); if (c) c.scrollIntoView({ block: 'center' }); } }
   function fs() {

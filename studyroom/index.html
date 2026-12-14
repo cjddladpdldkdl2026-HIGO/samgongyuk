@@ -1519,6 +1519,12 @@
         box-shadow: 0 12px 36px rgba(15, 23, 42, 0.25);
     }
     @media (max-width: 640px) { .pt-slide-frame { border-radius: 10px; } }
+    /* 문제풀이·순환학습 화면: 머리말 한 줄 + 넓게 */
+    .pt-slide-head.pt-slide-compact { max-width: none; margin-bottom: 10px; }
+    .pt-slide-head.pt-slide-compact .pt-app-page-title { font-size: 19px; }
+    .pt-slide-head.pt-slide-compact .pt-flash-btn { padding: 6px 12px; font-size: 13px; }
+    .pt-slide-wrap.pt-slide-compact { max-width: none; }
+    .pt-slide-wrap.pt-slide-compact .pt-slide-frame { background: #fff; border-radius: 12px; box-shadow: 0 6px 22px rgba(15, 23, 42, 0.12); }
 
     /* ---------- 과목별 공부하기 - 과목 화면의 학습 도구 카드 (v2.1.0) ---------- */
     .pt-tool-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-bottom: 26px; }
@@ -4601,18 +4607,20 @@ async function renderStudySlidePage(mainEl, node) {
     const subject = node.slideSubject;
     if (node.path.length > 0) mainEl.appendChild(el('div', 'pt-study-breadcrumb', escapeHtml(node.path.join(' > '))));
 
-    const head = el('div', 'pt-slide-head');
+    // 문제풀이·순환학습·기말고사(시험지 포함)는 머리말을 한 줄로 줄이고, 화면 높이를 꽉 채워 문제 자리를 넓힘
+    const compact = /^(kinq-|kin-cycle$|muscle-units$)/.test(subject);
+    const head = el('div', 'pt-slide-head' + (compact ? ' pt-slide-compact' : ''));
     head.appendChild(el('div', 'pt-app-page-title', `${escapeHtml(node.label)} <span class="pt-slide-subject">${escapeHtml(node.slideSubjectName || subject)}</span>`));
     const tools = el('div', 'pt-slide-tools');
     const openBtn = document.createElement('button');
-    openBtn.type = 'button'; openBtn.className = 'pt-flash-btn primary'; openBtn.textContent = '새 창에서 크게 보기 ↗'; openBtn.disabled = true;
+    openBtn.type = 'button'; openBtn.className = 'pt-flash-btn' + (compact ? '' : ' primary'); openBtn.textContent = compact ? '새 창 ↗' : '새 창에서 크게 보기 ↗'; openBtn.disabled = true;
     tools.appendChild(openBtn);
     head.appendChild(tools);
     mainEl.appendChild(head);
-    mainEl.appendChild(el('div', 'pt-practice-hint pt-slide-hint',
+    if (!compact) mainEl.appendChild(el('div', 'pt-practice-hint pt-slide-hint',
         '슬라이드를 한 번 누른 뒤 ← → 방향키(또는 아래 막대의 ‹ ›)로 넘겨요. 목차는 M, 전체화면은 F. 크게 보려면 오른쪽 위 "새 창에서 크게 보기".'));
 
-    const wrap = el('div', 'pt-slide-wrap');
+    const wrap = el('div', 'pt-slide-wrap' + (compact ? ' pt-slide-compact' : ''));
     const status = el('div', 'pt-slide-status', '슬라이드를 불러오는 중입니다... (처음 한 번만 받아오며, 이후에는 바로 열립니다)');
     wrap.appendChild(status);
     mainEl.appendChild(wrap);
@@ -4635,10 +4643,19 @@ async function renderStudySlidePage(mainEl, node) {
     frame.addEventListener('load', () => { try { frame.contentWindow.focus(); } catch (e) { /* 무시 */ } });
     wrap.appendChild(frame);
     // 높이 = 16:9 화면 + 슬라이드 하단 조작 막대(70px). 창 크기가 바뀌면 다시 계산
-    const fit = () => { if (!frame.isConnected) return; frame.style.height = Math.round(frame.clientWidth * 9 / 16 + 70) + 'px'; };
+    // 문제 화면(compact)은 창 아래 끝까지 꽉 채움
+    const fit = () => {
+        if (!frame.isConnected) return;
+        if (compact) {
+            const sc = mainEl.closest('.pt-app-main') || mainEl, scTop = sc.scrollTop;
+            const top = frame.getBoundingClientRect().top + scTop - (sc === document.body ? 0 : sc.getBoundingClientRect().top);
+            const avail = (sc.clientHeight || window.innerHeight) - top - 16;
+            frame.style.height = Math.max(480, Math.round(avail)) + 'px';
+        } else frame.style.height = Math.round(frame.clientWidth * 9 / 16 + 70) + 'px';
+    };
     fit();
     if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(wrap); }
-    else window.addEventListener('resize', fit);
+    window.addEventListener('resize', fit);
     openBtn.disabled = false;
     openBtn.addEventListener('click', () => openStudySlideWindow(r.html, `${node.slideSubjectName || subject} 학습자료`));
 }

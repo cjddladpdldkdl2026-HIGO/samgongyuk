@@ -246,3 +246,23 @@ body.exam #stage,body.exam #qnav,body.exam #bar{display:none}
 body.exam #cside{top:0;bottom:0}
 #exam{position:fixed;top:0;bottom:0;right:0;left:var(--cs-w,0px);overflow-y:auto;z-index:4;background:#e9ebe6}
 #exam .ex-tool #exCs{font-weight:700}
+
+/* ---------- 문제풀이(한 문제씩): 줄이지 않고 화면 폭에 맞춰 흐르는 배치 (body.qflow) ---------- */
+body.qflow #stage{display:block;overflow-y:auto}
+body.qflow #deck{width:auto;max-width:1060px;height:auto;min-height:100%;margin:0 auto;transform:none!important;box-shadow:0 0 0 1px var(--line)}
+body.qflow .slide{position:relative;inset:auto;padding:26px 40px 40px;font-size:18px;line-height:1.6;overflow:visible}
+body.qflow .slide .body,body.qflow .kq-main{zoom:1!important}
+body.qflow .eb{font-size:13.5px;gap:12px;margin-bottom:8px}
+body.qflow .slide h2{font-size:26px;margin-bottom:18px}
+body.qflow h2.kq-q{font-size:23px;line-height:1.5;margin-bottom:18px}
+body.qflow .kq{gap:9px}
+body.qflow .kq-c,body.qflow .has-fig .kq-c{font-size:17.5px;line-height:1.5;padding:11px 18px;gap:12px;border-width:1.5px;border-radius:10px}
+body.qflow .kq-ex,body.qflow .has-fig .kq-ex{font-size:16px;line-height:1.65;padding:12px 16px;margin-top:16px}
+body.qflow .kq-re,body.qflow .kq-reset,body.qflow .kq-th{font-size:14px;padding:4px 12px;margin-left:8px}
+body.qflow .kq-main{gap:16px}
+body.qflow .kq-side{gap:14px}
+body.qflow .kq-side .kfig img{max-height:340px}
+body.qflow .kq-side .kfig figcaption{font-size:13.5px}
+body.qflow .kq-result h2 .en{font-size:16px}
+body.qflow .kq-result .small{font-size:17px}
+body.qflow .kq-result .toc a{font-size:17px}
