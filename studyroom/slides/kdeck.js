@@ -1,88 +1,36 @@
 /* 임상운동학 장 슬라이드 (2교시) — 근육 카드가 아니라 장·주제별
    표지 → 주제 슬라이드(책 순서) → 한눈에 정리 → 문제(한 장에 1문제, 보기를 누르면 바로 채점·해설) → 결과
+   문제풀이 모드(KIN_QUIZ): 위쪽 문제 번호 줄 + 왼쪽 장 사이드바(둘 다 접을 수 있음) + 해설 옆 교과서 그림
    데이터: window.KIN (data/kin-k5.js …), 장: window.KIN_CH */
 (function () {
   'use strict';
-  var CHS = ((window.KIN || {}).chapters || []).slice().sort(function (a, b) { return a.no - b.no; });
-  var CID = window.KIN_CH || (CHS[0] && CHS[0].id);
-  var C = CID === 'final' ? (window.KIN || {}).final : String(CID).indexOf('final-') === 0 ? ((window.KIN || {}).finals || {})[CID] : CHS.filter(function (c) { return c.id === CID; })[0];
-  if (!C) { document.body.textContent = '장을 찾지 못했어요: ' + CID; return; }
-  var QS = C.questions || [];
+  var KIN = window.KIN || {};
+  var CHS = (KIN.chapters || []).slice().sort(function (a, b) { return a.no - b.no; });
   var NUMS = ['①', '②', '③', '④', '⑤'];
-  var CH = 'CHAPTER ' + C.no;
-  var CNAME = C.no + '장 ' + C.name;
   var QUIZ = !!window.KIN_QUIZ;
-  var KEY = 'mypt.kdeck.' + (QUIZ ? 'q.' : '') + CID, AKEY = 'mypt.kdeck.ans.' + CID;
+  var UIKEY = 'mypt.kdeck.ui';
+  var MINFIG = 5;   // 해설에 그림 번호가 있거나 교과서 같은 쪽 그림일 때만 붙임 (그 외엔 그림 없음)
 
+  function findC(cid) {
+    return cid === 'final' ? KIN.final : String(cid).indexOf('final-') === 0 ? (KIN.finals || {})[cid] : CHS.filter(function (c) { return c.id === cid; })[0];
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function hl(s) { return esc(s).replace(/==([\s\S]+?)==/g, '<mark class="hl">$1</mark>').replace(/\n/g, '<br>'); }
-  function loadAns() { try { return JSON.parse(localStorage.getItem(AKEY)) || {}; } catch (e) { return {}; } }
-  function saveAns(a) { try { localStorage.setItem(AKEY, JSON.stringify(a)); } catch (e) { /* 무시 */ } }
-  var ANS = loadAns();
-
-  var S = [];
-  function eb(sec, pg) { return '<div class="eb"><span class="ch">' + CH + '</span><span class="sec">' + esc(sec) + '</span>' + (pg ? '<span class="pg">' + esc(pg) + '</span>' : '') + '</div>'; }
-
-  // 1) 표지 (문제풀이 모드에서는 표지·주제·요약을 건너뜀)
-  if (!QUIZ) {
-  var secs = []; (C.slides || []).forEach(function (s) { if (secs.indexOf(s.sec) < 0) secs.push(s.sec); });
-  S.push({
-    sec: '표지', t: C.name, cls: 'cover',
-    html: '<div class="l"><div class="kick">임상운동학 · CHAPTER</div><div class="num">' + C.no + '</div>' +
-      '<h1>' + esc(C.name) + '</h1><div class="sub">' + esc(C.en || '') + '</div>' +
-      '<div class="toc">' + secs.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div></div>' +
-      '<div class="r"><div class="stat"><div><b>' + (C.slides || []).length + '</b><span>주제</span></div><div><b>' + QS.length + '</b><span>문제</span></div></div>' +
-      '<p class="small" style="color:var(--ink2)">' + esc(C.lead || '') + '</p>' +
-      '<p class="xs" style="color:var(--ink2)">시험 범위: 교과서 ' + esc(C.pages || '') + ' (교수님 밑줄 사진이 있는 쪽)</p></div>'
-  });
-
-  }
-  // 2) 주제 슬라이드 (문제풀이 모드에서도 만들어 두고 "관련 이론 다시 보기"에 씀)
-  var TP = [];
-  function figs(cid, i) {
-    var f = ((window.KIN_FIGS || {})[cid] || {})[i]; if (!f || !f.length) return '';
-    return '<div class="kfigs">' + f.map(function (x) { return '<figure class="kfig"><img src="' + esc(x.src) + '" alt="' + esc(x.cap) + '"><figcaption>' + esc(x.cap) + ' <span>(교과서 ' + x.p + '쪽)</span>' + (x.note ? '<b class="kfig-note">' + esc(x.note) + '</b>' : '') + '</figcaption></figure>'; }).join('') + '</div>';
-  }
+  function loadJ(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+  function saveJ(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 무시 */ } }
   function words(t) { var o = {}; String(t).replace(/==/g, '').replace(/[가-힣]{2,}|[A-Za-z]{3,}/g, function (w) { o[w.toLowerCase()] = 1; }); return o; }
-  (C.slides || []).forEach(function (s) {
-    var left = '';
-    if (s.items && s.items.length) left += '<ul class="small">' + s.items.map(function (x) { return '<li>' + hl(x) + '</li>'; }).join('') + '</ul>';
-    if (s.cards && s.cards.length) left += '<div class="cards ' + (s.cards.length >= 3 ? 'c3' : 'c2') + '">' + s.cards.map(function (c, i) {
-      return '<div class="card ' + ['b', 't', 'm', 'g'][i % 4] + '"><h4>' + hl(c.h) + '</h4>' + (c.items || []).map(hl).join('<br>') + '</div>';
-    }).join('') + '</div>';
-    if (s.table && s.table.rows) left += '<table class="tb"><thead><tr>' + s.table.head.map(function (h) { return '<th>' + hl(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      s.table.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + hl(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
-    left += s._fig ? figs(s._fig[0], s._fig[1]) : figs(C.id, TP.length);
-    var right = '';
-    if (s.prof && s.prof.length) right += '<div class="note prof" data-h="⭐ 교수님 강조">' + s.prof.map(hl).join('<br>') + '</div>';
-    if (s.tip) right += '<div class="note" data-h="🎓 선배 팁">' + hl(s.tip) + '</div>';
-    var pm = String(s.pg || '').match(/(\d{3})(?:\D+(\d{3}))?/);
-    TP.push({
-      sec: s.sec, t: s.t, pg: s.pg, lo: pm ? +pm[1] : 0, hi: pm ? +(pm[2] || pm[1]) : 0,
-      words: words(s.t + ' ' + (s.items || []).join(' ') + ' ' + (s.cards || []).map(function (c) { return c.h + ' ' + (c.items || []).join(' '); }).join(' ') + ' ' + (s.table ? s.table.rows.map(function (r) { return r.join(' '); }).join(' ') : '') + ' ' + (s.prof || []).join(' ')),
-      html: eb(s.sec, s.pg) + '<h2>' + esc(s.t) + '</h2>' +
-        (right ? '<div class="body split narrow"><div class="col">' + left + '</div><div class="col">' + right + '</div></div>' : '<div class="body">' + left + '</div>')
-    });
-  });
-  var tpStart = S.length;
-  if (!QUIZ) TP.forEach(function (t) { S.push(t); });
-  if (!QUIZ) {
+  var $ = function (id) { return document.getElementById(id); };
 
-  // 3) 한눈에 정리
-  if (C.summary && C.summary.length) {
-    for (var i = 0; i < C.summary.length; i += 6) {
-      var part = C.summary.slice(i, i + 6);
-      S.push({
-        sec: '요약', t: '한눈에 정리' + (C.summary.length > 6 ? ' ' + (i / 6 + 1) : ''),
-        html: eb('요약') + '<h2>한눈에 정리 <span class="en">Summary</span></h2>' +
-          '<div class="cards ' + (part.length > 2 ? 'c3' : 'c2') + '">' + part.map(function (n) {
-            return '<div class="card g"><h4>' + esc(n.title) + '</h4><ol>' + n.items.map(function (x) { return '<li>' + hl(x) + '</li>'; }).join('') + '</ol></div>';
-          }).join('') + '</div>'
-      });
-    }
-  }
+  // ---------- 지금 열려 있는 장의 상태 (load 가 채움) ----------
+  var CID, C, QS, CH, CNAME, KEY, AKEY, ANS, S, TP, qStart, slides, cur;
+  var UI = loadJ(UIKEY);
+  if (UI.qn == null) UI.qn = 1;
+  if (UI.cs == null) UI.cs = window.innerWidth >= 900 ? 1 : 0;
 
-  }
+  function eb(sec, pg) { return '<div class="eb"><span class="ch">' + CH + '</span><span class="sec">' + esc(sec) + '</span>' + (pg ? '<span class="pg">' + esc(pg) + '</span>' : '') + '</div>'; }
+  function figRef(ref) { return (((window.KIN_FIGS || {})[ref[0]]) || {})[ref[1]] || []; }
+  function figHtml(x) { return '<figure class="kfig"><img src="' + esc(x.src) + '" alt="' + esc(x.cap) + '"><figcaption>' + esc(x.cap) + ' <span>(교과서 ' + x.p + '쪽)</span>' + (x.note ? '<b class="kfig-note">' + esc(x.note) + '</b>' : '') + '</figcaption></figure>'; }
+
   // 문제마다 관련 주제 슬라이드 (해설·출처의 첫 쪽수 → 그 쪽이 들어 있는 주제, 같은 큰 제목 우선)
   function topicOf(q) {
     if (q._fixed != null) return q._fixed;
@@ -97,52 +45,226 @@
     });
     return best;
   }
-  // 4) 문제 (한 장에 1문제)
-  var qStart = S.length;
-  QS.forEach(function (q, k) {
-    S.push({
-      sec: '문제', t: (k + 1) + '. ' + q.q.replace(/\s+/g, ' ').slice(0, 30), pg: q.src || '',
-      html: eb((q.hint ? q.hint + ' · ' : '') + '문제 ' + (k + 1) + ' / ' + QS.length, q.src || '') + '<h2 class="kq-q">' + esc(q.q) + '</h2>' +
-        '<div class="kq" data-q="' + k + '">' + q.c.map(function (c, j) { return '<button type="button" class="kq-c" data-j="' + j + '"><span class="kq-n">' + NUMS[j] + '</span>' + esc(c) + '</button>'; }).join('') + '</div>' +
-        '<div class="kq-ex" hidden></div>'
+
+  // 해설 옆에 보여 줄 교과서 그림: 해설에 "그림 5.4" 처럼 적힌 것 > 같은 쪽 > 관련 주제의 그림 중 단어가 겹치는 것
+  function relFigs(q) {
+    var F = window.KIN_FIGS || {};
+    if (!Object.keys(F).length || q.noTheory) return [];
+    var pool = [], seen = {};
+    function add(x, sc) {
+      if (seen[x.src]) { seen[x.src].sc += sc; return; }
+      seen[x.src] = { f: x, sc: sc }; pool.push(seen[x.src]);
+    }
+    var t = TP[topicOf(q)];
+    if (t) figRef(t.fig).forEach(function (x) { add(x, 2); });
+    var m = String((q.ex || '') + ' ' + (q.src || '')).match(/p\.\s?(\d{3})/), pg = m ? +m[1] : 0;
+    if (pg) TP.forEach(function (tt) { figRef(tt.fig).forEach(function (x) { if (x.p === pg) add(x, 5); }); });
+    var refs = (String(q.q) + ' ' + String(q.ex || '')).match(/그림\s?\d+\.\d+/g) || [];
+    refs.forEach(function (r) {
+      var re = new RegExp('^' + r.replace(/\s/g, '\\s?').replace(/\./g, '\\.') + '(?!\\d)');
+      Object.keys(F).forEach(function (cid) { Object.keys(F[cid]).forEach(function (i) { (F[cid][i] || []).forEach(function (x) { if (re.test(x.cap)) add(x, 10); }); }); });
     });
-  });
-  // 5) 결과
-  S.push({ sec: '문제', t: '결과', cls: 'kq-result', html: '' });
+    var qw = words(q.q + ' ' + q.c[q.a] + ' ' + (q.ex || ''));
+    pool.forEach(function (p) { Object.keys(words(p.f.cap)).forEach(function (w) { if (qw[w]) p.sc += 0.6; }); });
+    pool.sort(function (a, b) { return b.sc - a.sc; });
+    if (!pool.length || pool[0].sc < MINFIG) return [];
+    var top = pool[0].sc;
+    return pool.filter(function (p) { return p.sc >= Math.max(MINFIG, top * 0.35); }).slice(0, 2).map(function (p) { return p.f; });
+  }
 
-  // ---------- 화면 ----------
-  document.title = CNAME;
-  document.body.innerHTML =
-    '<div id="stage"><div id="deck"><div id="prog"></div>' +
-    S.map(function (s, i) { return '<section class="slide ' + (s.cls || '') + '" data-i="' + i + '">' + s.html + '</section>'; }).join('') +
-    '</div></div>' +
-    '<div id="bar"><button type="button" id="bToc" aria-label="목차 열기 (M)">☰ <span class="lbl">목차</span> <span class="k">M</span></button><span class="sep"></span>' +
-    '<button type="button" id="bPrev" aria-label="이전 슬라이드">‹ <span class="lbl">이전</span></button><span class="num" id="num"></span>' +
-    '<button type="button" id="bNext" aria-label="다음 슬라이드"><span class="lbl">다음</span> ›</button><span class="sep"></span>' +
-    '<button type="button" id="bQuiz" aria-label="문제로 바로 가기">✎ <span class="lbl">문제</span></button>' +
-    '<button type="button" id="bFs" aria-label="전체화면 (F)">⛶ <span class="lbl">전체화면</span> <span class="k">F</span></button></div>' +
-    '<div id="th" hidden><div class="sheet" role="dialog" aria-label="관련 이론"><header><h2 id="thTitle"></h2><button type="button" id="thClose">닫기 ✕</button></header><div id="thBody"></div></div></div>' +
-    '<div id="toc" hidden><div class="sheet" role="dialog" aria-label="목차"><header><h2>' + esc(CNAME) + '</h2><button type="button" id="tocClose">닫기 ✕</button></header><nav class="list" id="tocList"></nav></div></div>';
+  // 사이드바에 보일 장 목록 (장 문제풀이면 5~8장, 기말고사면 힌트순 + 장별)
+  function groupItems() {
+    if (CID === 'final' || String(CID).indexOf('final-') === 0) {
+      var a = KIN.final ? [{ id: 'final', label: '🎯 힌트 순서 (전체)', n: KIN.final.questions.length }] : [];
+      Object.keys(KIN.finals || {}).forEach(function (id) { var F = KIN.finals[id]; a.push({ id: id, label: F.no + '장 ' + F.name.replace(' 기말고사', ''), n: F.questions.length }); });
+      return a;
+    }
+    return CHS.map(function (c) { return { id: c.id, label: c.no + '장 ' + c.name, n: (c.questions || []).length }; });
+  }
 
-  var $ = function (id) { return document.getElementById(id); };
-  var slides = [].slice.call(document.querySelectorAll('.slide'));
-  var cur = 0;
-  try { cur = Math.min(slides.length - 1, Math.max(0, parseInt(localStorage.getItem(KEY), 10) || 0)); } catch (e) { cur = 0; }
+  function load(cid) {
+    CID = cid; C = findC(cid);
+    if (!C) { document.body.textContent = '장을 찾지 못했어요: ' + cid; return; }
+    QS = C.questions || [];
+    CH = 'CHAPTER ' + C.no;
+    CNAME = C.no + '장 ' + C.name;
+    KEY = 'mypt.kdeck.' + (QUIZ ? 'q.' : '') + CID; AKEY = 'mypt.kdeck.ans.' + CID;
+    ANS = loadJ(AKEY);
+    S = []; TP = [];
 
-  // 문제 채점
+    // 1) 표지 (문제풀이 모드에서는 표지·주제·요약을 건너뜀)
+    if (!QUIZ) {
+      var secs = []; (C.slides || []).forEach(function (s) { if (secs.indexOf(s.sec) < 0) secs.push(s.sec); });
+      S.push({
+        sec: '표지', t: C.name, cls: 'cover',
+        html: '<div class="l"><div class="kick">임상운동학 · CHAPTER</div><div class="num">' + C.no + '</div>' +
+          '<h1>' + esc(C.name) + '</h1><div class="sub">' + esc(C.en || '') + '</div>' +
+          '<div class="toc">' + secs.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div></div>' +
+          '<div class="r"><div class="stat"><div><b>' + (C.slides || []).length + '</b><span>주제</span></div><div><b>' + QS.length + '</b><span>문제</span></div></div>' +
+          '<p class="small" style="color:var(--ink2)">' + esc(C.lead || '') + '</p>' +
+          '<p class="xs" style="color:var(--ink2)">시험 범위: 교과서 ' + esc(C.pages || '') + ' (교수님 밑줄 사진이 있는 쪽)</p></div>'
+      });
+    }
+    // 2) 주제 슬라이드 (문제풀이 모드에서도 만들어 두고 "관련 이론 다시 보기"에 씀)
+    (C.slides || []).forEach(function (s) {
+      var left = '', fref = s._fig || [C.id, TP.length], fl = figRef(fref);
+      if (s.items && s.items.length) left += '<ul class="small">' + s.items.map(function (x) { return '<li>' + hl(x) + '</li>'; }).join('') + '</ul>';
+      if (s.cards && s.cards.length) left += '<div class="cards ' + (s.cards.length >= 3 ? 'c3' : 'c2') + '">' + s.cards.map(function (c, i) {
+        return '<div class="card ' + ['b', 't', 'm', 'g'][i % 4] + '"><h4>' + hl(c.h) + '</h4>' + (c.items || []).map(hl).join('<br>') + '</div>';
+      }).join('') + '</div>';
+      if (s.table && s.table.rows) left += '<table class="tb"><thead><tr>' + s.table.head.map(function (h) { return '<th>' + hl(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        s.table.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + hl(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+      if (fl.length) left += '<div class="kfigs">' + fl.map(figHtml).join('') + '</div>';
+      var right = '';
+      if (s.prof && s.prof.length) right += '<div class="note prof" data-h="⭐ 교수님 강조">' + s.prof.map(hl).join('<br>') + '</div>';
+      if (s.tip) right += '<div class="note" data-h="🎓 선배 팁">' + hl(s.tip) + '</div>';
+      var pm = String(s.pg || '').match(/(\d{3})(?:\D+(\d{3}))?/);
+      TP.push({
+        sec: s.sec, t: s.t, pg: s.pg, lo: pm ? +pm[1] : 0, hi: pm ? +(pm[2] || pm[1]) : 0, fig: fref,
+        words: words(s.t + ' ' + (s.items || []).join(' ') + ' ' + (s.cards || []).map(function (c) { return c.h + ' ' + (c.items || []).join(' '); }).join(' ') + ' ' + (s.table ? s.table.rows.map(function (r) { return r.join(' '); }).join(' ') : '') + ' ' + (s.prof || []).join(' ')),
+        html: eb(s.sec, s.pg) + '<h2>' + esc(s.t) + '</h2>' +
+          (right ? '<div class="body split narrow"><div class="col">' + left + '</div><div class="col">' + right + '</div></div>' : '<div class="body">' + left + '</div>')
+      });
+    });
+    if (!QUIZ) {
+      TP.forEach(function (t) { S.push(t); });
+      // 3) 한눈에 정리
+      if (C.summary && C.summary.length) {
+        for (var i = 0; i < C.summary.length; i += 6) {
+          var part = C.summary.slice(i, i + 6);
+          S.push({
+            sec: '요약', t: '한눈에 정리' + (C.summary.length > 6 ? ' ' + (i / 6 + 1) : ''),
+            html: eb('요약') + '<h2>한눈에 정리 <span class="en">Summary</span></h2>' +
+              '<div class="cards ' + (part.length > 2 ? 'c3' : 'c2') + '">' + part.map(function (n) {
+                return '<div class="card g"><h4>' + esc(n.title) + '</h4><ol>' + n.items.map(function (x) { return '<li>' + hl(x) + '</li>'; }).join('') + '</ol></div>';
+              }).join('') + '</div>'
+          });
+        }
+      }
+    }
+    // 4) 문제 (한 장에 1문제)
+    qStart = S.length;
+    QS.forEach(function (q, k) {
+      S.push({
+        sec: '문제', t: (k + 1) + '. ' + q.q.replace(/\s+/g, ' ').slice(0, 30), pg: q.src || '',
+        html: eb((q.hint ? q.hint + ' · ' : '') + '문제 ' + (k + 1) + ' / ' + QS.length, q.src || '') +
+          '<h2 class="kq-q"><span class="kq-no">' + (k + 1) + '</span>' + esc(q.q) + '</h2>' +
+          '<div class="kq-main"><div class="kq-left"><div class="kq" data-q="' + k + '">' + q.c.map(function (c, j) { return '<button type="button" class="kq-c" data-j="' + j + '"><span class="kq-n">' + NUMS[j] + '</span>' + esc(c) + '</button>'; }).join('') + '</div>' +
+          '<div class="kq-ex" hidden></div></div><div class="kq-side" hidden></div></div>'
+      });
+    });
+    // 5) 결과
+    S.push({ sec: '문제', t: '결과', cls: 'kq-result', html: '' });
+
+    // ---------- 화면 ----------
+    document.title = CNAME;
+    document.body.innerHTML =
+      '<div id="stage"><div id="deck"><div id="prog"></div>' +
+      S.map(function (s, i) { return '<section class="slide ' + (s.cls || '') + '" data-i="' + i + '">' + s.html + '</section>'; }).join('') +
+      '</div></div>' +
+      (QUIZ ? navHtml() + sideHtml() : '') +
+      '<div id="bar"><button type="button" id="bToc" aria-label="목차 열기 (M)">☰ <span class="lbl">목차</span> <span class="k">M</span></button><span class="sep"></span>' +
+      '<button type="button" id="bPrev" aria-label="이전 슬라이드">‹ <span class="lbl">이전</span></button><span class="num" id="num"></span>' +
+      '<button type="button" id="bNext" aria-label="다음 슬라이드"><span class="lbl">다음</span> ›</button><span class="sep"></span>' +
+      '<button type="button" id="bQuiz" aria-label="문제로 바로 가기">✎ <span class="lbl">문제</span></button>' +
+      '<button type="button" id="bFs" aria-label="전체화면 (F)">⛶ <span class="lbl">전체화면</span> <span class="k">F</span></button></div>' +
+      '<div id="th" hidden><div class="sheet" role="dialog" aria-label="관련 이론"><header><h2 id="thTitle"></h2><button type="button" id="thClose">닫기 ✕</button></header><div id="thBody"></div></div></div>' +
+      '<div id="toc" hidden><div class="sheet" role="dialog" aria-label="목차"><header><h2>' + esc(CNAME) + '</h2><button type="button" id="tocClose">닫기 ✕</button></header><nav class="list" id="tocList"></nav></div></div>';
+
+    slides = [].slice.call(document.querySelectorAll('.slide'));
+    cur = 0;
+    try { cur = Math.min(slides.length - 1, Math.max(0, parseInt(localStorage.getItem(KEY), 10) || 0)); } catch (e) { cur = 0; }
+
+    // 목차
+    var lastSec = null, tocHtml = '';
+    S.forEach(function (s, i) {
+      if (s.sec !== lastSec) { tocHtml += '<h3>' + esc(s.sec) + '</h3>'; lastSec = s.sec; }
+      tocHtml += '<a href="#" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="tt">' + esc(s.t) + '</span>' + (s.pg ? '<span class="p">' + esc(s.pg) + '</span>' : '') + '</a>';
+    });
+    $('tocList').innerHTML = tocHtml;
+
+    $('bPrev').onclick = function () { show(cur - 1); };
+    $('bNext').onclick = function () { show(cur + 1); };
+    $('bQuiz').onclick = function () { show(qStart); };
+    $('bToc').onclick = function () { toc(true); };
+    $('tocClose').onclick = function () { toc(false); };
+    $('toc').onclick = function (e) { if (e.target.id === 'toc') toc(false); };
+    $('tocList').onclick = function (e) { var a = e.target.closest('a'); if (!a) return; e.preventDefault(); show(+a.dataset.i); toc(false); };
+    $('bFs').onclick = fs;
+
+    QS.forEach(function (_, k) { paint(k); });
+    layout(); show(cur);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitSlide(slides[cur]); });
+  }
+
+  // ---------- 문제 번호 줄 · 장 사이드바 ----------
+  function navHtml() {
+    return '<div id="qnav"' + (UI.qn ? '' : ' class="closed"') + '><div class="qh">' +
+      '<button type="button" class="tg" id="csToggle" aria-label="장 목록 접기·펴기">☰ 장</button>' +
+      '<b class="t">' + esc(CNAME) + '</b><span class="cl" id="qnCur"></span><span class="sp"></span>' +
+      '<button type="button" class="tg" id="qnToggle" aria-label="문제 번호 접기·펴기"></button></div>' +
+      '<div id="qnList">' + QS.map(function (_, k) { return '<button type="button" class="qn" data-k="' + k + '">' + (k + 1) + '</button>'; }).join('') + '<button type="button" class="qn res" data-k="res">결과</button></div></div>';
+  }
+  function sideHtml() {
+    return '<aside id="cside" aria-label="장 선택"><h3>뉴만 임상운동학</h3><div id="csList"></div></aside>';
+  }
+  function progressOf(id, n, qs) {
+    var A = id === CID ? ANS : loadJ('mypt.kdeck.ans.' + id), done = 0, ok = 0;
+    qs.forEach(function (q) { var p = A[q.id]; if (p == null) return; done++; if (p === q.a) ok++; });
+    return { done: done, ok: ok, n: n };
+  }
+  function updSide() {
+    var el = $('csList'); if (!el) return;
+    el.innerHTML = groupItems().map(function (g) {
+      var c = findC(g.id), p = progressOf(g.id, g.n, (c && c.questions) || []);
+      return '<button type="button" class="cs-item' + (g.id === CID ? ' cur' : '') + '" data-id="' + esc(g.id) + '">' + esc(g.label) +
+        '<small>' + p.n + '문제 · 푼 ' + p.done + ' · 정답 ' + p.ok + '</small><i style="width:' + (p.n ? Math.round(p.done / p.n * 100) : 0) + '%"></i></button>';
+    }).join('');
+  }
+  function updNav() {
+    var nav = $('qnav'); if (!nav) return;
+    [].forEach.call(nav.querySelectorAll('.qn[data-k]'), function (b) {
+      if (b.dataset.k === 'res') { b.classList.toggle('cur', cur === slides.length - 1); return; }
+      var k = +b.dataset.k, q = QS[k], p = ANS[q.id];
+      b.className = 'qn' + (p == null ? '' : p === q.a ? ' ok' : ' no') + (cur === qStart + k ? ' cur' : '');
+    });
+    var k0 = cur - qStart, ok = 0, done = 0;
+    QS.forEach(function (q) { var p = ANS[q.id]; if (p == null) return; done++; if (p === q.a) ok++; });
+    $('qnCur').textContent = (k0 >= 0 && k0 < QS.length ? '지금 ' + (k0 + 1) + '번 · ' : '') + '푼 ' + done + '/' + QS.length + ' · 정답 ' + ok;
+    $('qnToggle').textContent = UI.qn ? '문제 번호 접기 ▲' : '문제 번호 펴기 ▼';
+    $('csToggle').setAttribute('aria-expanded', UI.cs ? 'true' : 'false');
+    var c = nav.querySelector('.qn.cur'); if (c && UI.qn) { var l = $('qnList'), top = c.offsetTop - l.offsetTop; if (top < l.scrollTop || top + c.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = Math.max(0, top - 6); }
+  }
+  // 위·왼쪽 줄 높이·폭만큼 슬라이드 판을 비켜 줌
+  function layout() {
+    var nav = $('qnav'), flow = window.innerWidth < 760;
+    nav && nav.classList.toggle('closed', !UI.qn);
+    document.body.classList.toggle('cs-off', !UI.cs);
+    document.body.classList.toggle('qn-on', !!nav);
+    document.body.style.setProperty('--qn-h', nav ? nav.offsetHeight + 'px' : '0px');
+    document.body.style.setProperty('--cs-w', nav && UI.cs && !flow ? '210px' : '0px');
+    scale(); if (slides) fitSlide(slides[cur]);
+    updNav();
+  }
+
+  // ---------- 문제 채점 ----------
   function paint(k) {
     var q = QS[k], box = document.querySelector('.kq[data-q="' + k + '"]'); if (!box) return;
-    var pick = ANS[q.id], ex = box.parentElement.querySelector('.kq-ex');
+    var pick = ANS[q.id], main = box.closest('.kq-main'), ex = main.querySelector('.kq-ex'), side = main.querySelector('.kq-side');
     [].forEach.call(box.querySelectorAll('.kq-c'), function (b) {
       var j = +b.dataset.j; b.classList.remove('ok', 'no', 'dim');
       if (pick == null) return;
       if (j === q.a) b.classList.add('ok'); else if (j === pick) b.classList.add('no'); else b.classList.add('dim');
     });
-    if (pick == null) { ex.hidden = true; ex.innerHTML = ''; return; }
+    if (pick == null) { ex.hidden = true; ex.innerHTML = ''; side.hidden = true; side.innerHTML = ''; main.classList.remove('has-fig'); updNav(); updSide(); return; }
     ex.hidden = false;
     ex.innerHTML = '<b class="' + (pick === q.a ? 'r' : 'w') + '">' + (pick === q.a ? '⭕ 정답!' : '❌ 오답 — 정답은 ' + NUMS[q.a]) + '</b> ' + hl(q.ex || '') +
       ' <button type="button" class="kq-re" data-q="' + k + '">다시 풀기</button>' +
       (TP.length && !q.noTheory ? ' <button type="button" class="kq-th' + (pick === q.a ? '' : ' hot') + '" data-q="' + k + '">📖 관련 이론 다시 보기</button>' : '');
+    var fl = relFigs(q);
+    side.hidden = !fl.length; side.innerHTML = fl.map(figHtml).join(''); main.classList.toggle('has-fig', !!fl.length);
+    updNav(); updSide();
+    if (slides && slides[cur] && slides[cur].contains(box)) fitSlide(slides[cur]);
   }
   function result() {
     var sl = slides[slides.length - 1], ok = 0, done = 0, wrong = [];
@@ -152,16 +274,6 @@
       (wrong.length ? '<p class="small">틀린 문제 (누르면 그 문제로):</p><div class="toc">' + wrong.map(function (k) { return '<a href="#" class="kq-go" data-i="' + (qStart + k) + '">' + (k + 1) + '번</a>'; }).join('') + '</div>' : '') +
       '<p><button type="button" class="kq-reset">문제 처음부터 다시 풀기</button></p></div>';
   }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('.kq-c');
-    if (b) { var k = +b.parentElement.dataset.q, q = QS[k]; if (ANS[q.id] == null) { ANS[q.id] = +b.dataset.j; saveAns(ANS); paint(k); } return; }
-    var r = e.target.closest('.kq-re'); if (r) { delete ANS[QS[+r.dataset.q].id]; saveAns(ANS); paint(+r.dataset.q); return; }
-    var th = e.target.closest('.kq-th'); if (th) { openTheory(topicOf(QS[+th.dataset.q])); return; }
-    if (e.target.closest('#thClose') || e.target.id === 'th') { $('th').hidden = true; return; }
-    var tn = e.target.closest('.th-nav'); if (tn) { openTheory(+tn.dataset.i); return; }
-    var g = e.target.closest('.kq-go'); if (g) { e.preventDefault(); show(+g.dataset.i); return; }
-    if (e.target.closest('.kq-reset')) { ANS = {}; saveAns(ANS); QS.forEach(function (_, k) { paint(k); }); show(qStart); }
-  });
 
   // 관련 이론 창 (문제 화면 위에 띄움 → 닫으면 같은 문제로 돌아옴)
   function openTheory(i) {
@@ -174,13 +286,6 @@
     $('th').hidden = false; $('thBody').scrollTop = 0;
     $('thBack').onclick = function () { $('th').hidden = true; };
   }
-  // 목차
-  var lastSec = null, tocHtml = '';
-  S.forEach(function (s, i) {
-    if (s.sec !== lastSec) { tocHtml += '<h3>' + esc(s.sec) + '</h3>'; lastSec = s.sec; }
-    tocHtml += '<a href="#" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="tt">' + esc(s.t) + '</span>' + (s.pg ? '<span class="p">' + esc(s.pg) + '</span>' : '') + '</a>';
-  });
-  $('tocList').innerHTML = tocHtml;
 
   function isFlow() { return window.innerWidth < 760; }
   function scale() {
@@ -190,14 +295,15 @@
     var st = $('stage'); var s = Math.min(st.clientWidth / 1920, st.clientHeight / 1080);
     deck.style.transform = 'scale(' + s + ')';
   }
+  var FIT = '.body, .cards, table.tb, .l, .r, .kq-main';
   function fitSlide(sl) {
-    if (isFlow()) return;
-    var parts = [].slice.call(sl.querySelectorAll('.body, .cards, table.tb, .l, .r, .kq'));
+    if (!sl || isFlow()) return;
+    var parts = [].slice.call(sl.querySelectorAll(FIT));
     parts.forEach(function (p) { p.style.zoom = ''; });
     var z = 1, guard = 0;
-    while (sl.scrollHeight > sl.clientHeight + 2 && z > 0.55 && guard++ < 20) {
+    while (sl.scrollHeight > sl.clientHeight + 2 && z > 0.5 && guard++ < 24) {
       z -= 0.05;
-      parts.forEach(function (p) { if (!p.parentElement.closest('.body, .cards, table.tb, .l, .r, .kq')) p.style.zoom = z; });
+      parts.forEach(function (p) { if (!p.parentElement.closest(FIT)) p.style.zoom = z; });
     }
   }
   function show(i) {
@@ -209,6 +315,7 @@
     [].forEach.call(document.querySelectorAll('#tocList a'), function (a) { a.classList.toggle('cur', +a.dataset.i === cur); });
     try { localStorage.setItem(KEY, cur); } catch (e) { /* 무시 */ }
     fitSlide(slides[cur]);
+    updNav(); updSide();
     if (isFlow()) $('stage').scrollTop = 0;
   }
   function toc(open) { $('toc').hidden = !open; if (open) { var c = document.querySelector('#tocList a.cur'); if (c) c.scrollIntoView({ block: 'center' }); } }
@@ -217,14 +324,26 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else if (el.requestFullscreen) el.requestFullscreen().catch(function () { /* 막히면 무시 */ });
   }
-  $('bPrev').onclick = function () { show(cur - 1); };
-  $('bNext').onclick = function () { show(cur + 1); };
-  $('bQuiz').onclick = function () { show(qStart); };
-  $('bToc').onclick = function () { toc(true); };
-  $('tocClose').onclick = function () { toc(false); };
-  $('toc').onclick = function (e) { if (e.target.id === 'toc') toc(false); };
-  $('tocList').onclick = function (e) { var a = e.target.closest('a'); if (!a) return; e.preventDefault(); show(+a.dataset.i); toc(false); };
-  $('bFs').onclick = fs;
+
+  // ---------- 조작 (한 번만 등록) ----------
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.kq-c');
+    if (b) { var k = +b.parentElement.dataset.q, q = QS[k]; if (ANS[q.id] == null) { ANS[q.id] = +b.dataset.j; saveJ(AKEY, ANS); paint(k); } return; }
+    var r = e.target.closest('.kq-re'); if (r) { delete ANS[QS[+r.dataset.q].id]; saveJ(AKEY, ANS); paint(+r.dataset.q); fitSlide(slides[cur]); return; }
+    var th = e.target.closest('.kq-th'); if (th) { openTheory(topicOf(QS[+th.dataset.q])); return; }
+    if (e.target.closest('#thClose') || e.target.id === 'th') { $('th').hidden = true; return; }
+    var tn = e.target.closest('.th-nav'); if (tn) { openTheory(+tn.dataset.i); return; }
+    var g = e.target.closest('.kq-go'); if (g) { e.preventDefault(); show(+g.dataset.i); return; }
+    if (e.target.closest('.kq-reset')) { ANS = {}; saveJ(AKEY, ANS); QS.forEach(function (_, k) { paint(k); }); show(qStart); return; }
+    var qn = e.target.closest('.qn'); if (qn) { show(qn.dataset.k === 'res' ? slides.length - 1 : qStart + (+qn.dataset.k)); return; }
+    if (e.target.closest('#qnToggle')) { UI.qn = UI.qn ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
+    if (e.target.closest('#csToggle')) { UI.cs = UI.cs ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
+    var ci = e.target.closest('.cs-item');
+    if (ci) { if (ci.dataset.id !== CID) { load(ci.dataset.id); } if (window.innerWidth < 760 && UI.cs) { UI.cs = 0; saveJ(UIKEY, UI); layout(); } return; }
+    var im = e.target.closest('.kfig img'); if (im) window.open(im.src, '_blank');
+  });
+  // 그림이 늦게 뜨면 높이가 바뀌니 다시 맞춤
+  document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG' && slides) fitSlide(slides[cur]); }, true);
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var k = e.key;
@@ -238,13 +357,12 @@
     else if (k === 'Escape') { toc(false); $('th').hidden = true; }
   });
   var sx = null;
-  $('stage').addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
-  $('stage').addEventListener('touchend', function (e) {
+  document.addEventListener('touchstart', function (e) { sx = e.target.closest && e.target.closest('#stage') ? e.touches[0].clientX : null; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
     if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; sx = null;
     if (Math.abs(dx) > 60) show(cur + (dx < 0 ? 1 : -1));
   }, { passive: true });
-  window.addEventListener('resize', function () { scale(); fitSlide(slides[cur]); });
-  QS.forEach(function (_, k) { paint(k); });
-  scale(); show(cur);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitSlide(slides[cur]); });
+  window.addEventListener('resize', function () { layout(); });
+
+  load(window.KIN_CH || (CHS[0] && CHS[0].id));
 })();
