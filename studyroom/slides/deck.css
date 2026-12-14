@@ -225,7 +225,7 @@ body.flow .kq-no{font-size:.9em}
 .qn.no{background:#fdf0ee;border-color:var(--coral)}
 .qn.res{color:var(--ink2)}
 .qn.cur{outline:3px solid var(--gold);outline-offset:1px;font-weight:800}
-#cside{position:fixed;left:0;top:var(--qn-h,0px);bottom:64px;width:210px;z-index:5;background:#fff;border-right:1px solid var(--line);overflow-y:auto;padding:12px 10px}
+#cside{position:fixed;left:0;top:var(--qn-h,0px);bottom:64px;width:250px;z-index:5;background:#f3f6f4;border-right:1px solid var(--line);overflow-y:auto;padding:14px 12px}
 body.cs-off #cside{display:none}
 #cside h3{margin:2px 4px 10px;font-size:12px;letter-spacing:.08em;color:var(--gold);font-weight:800}
 .cs-item{position:relative;display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px 12px;margin-bottom:8px;font-size:15px;font-weight:700;line-height:1.35;overflow:hidden}
@@ -233,15 +233,48 @@ body.cs-off #cside{display:none}
 .cs-item.cur{border-color:var(--gold);background:#eef8f4}
 .cs-item small{display:block;margin-top:2px;color:var(--mute);font-size:12px;font-weight:400}
 .cs-item i{position:absolute;left:0;bottom:0;height:4px;background:var(--gold);opacity:.6}
+/* ---------- 장 사이드바 (기능해부학 순환학습 사이드바와 같은 모양) ---------- */
+#csList{display:flex;flex-direction:column;gap:16px}
+.cs-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px}
+.cs-tabs .cs-go{border:0;background:transparent;border-radius:7px;padding:7px 4px 6px;text-align:center;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25;word-break:keep-all}
+.cs-tabs .cs-go:hover{background:#eef3f0}
+.cs-tabs .cs-l{font-size:14px;font-weight:700}
+.cs-tabs small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cs-sc{margin-top:2px;font-size:11px;font-weight:700;color:var(--ink2);background:#eef0ee;border-radius:999px;padding:0 7px;white-space:nowrap}
+.cs-sc.hi{background:#E3F3E8;color:#2E7D4F}
+.cs-sc.lo{background:#FBE7E4;color:#B83A2E}
+.cs-tabs .cs-go[aria-pressed="true"]{background:var(--ink);color:#fff}
+.cs-tabs .cs-go[aria-pressed="true"] small{color:#c9d3da}
+.cs-unit{display:flex;flex-direction:column;gap:3px;padding:0 2px}
+.cs-unit .path{font-size:12px;color:var(--mute)}
+.cs-unit h2{margin:0;font-size:19px;font-weight:800;line-height:1.3;word-break:keep-all}
+.cs-unit .meta{font-size:12.5px;color:var(--ink2)}
+.cs-exam{display:block;width:100%;border:1.5px solid var(--gold);background:#fff;color:var(--gold);border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:700}
+.cs-exam.pri{background:var(--gold);color:#fff}
+.cs-sec h4{margin:0 2px 6px;font-size:13px;font-weight:800;color:var(--ink);display:flex;align-items:baseline;gap:6px}
+.cs-sec h4 span{font-size:11px;font-weight:400;color:var(--mute)}
+.cs-tbl{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cs-tbl td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cs-tbl tr:last-child td{border-bottom:0}
+.cs-tbl td.tn{padding-left:10px;line-height:1.35;word-break:keep-all}
+.cs-tbl td:last-child{text-align:right;width:1%;white-space:nowrap}
+.cs-tbl tr{cursor:pointer}
+.cs-tbl tr:hover td{background:#eef3f0}
+.cs-tbl tr.cur td{background:#e3f1ec;font-weight:700}
+.cs-tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.cs-pip{font-size:11px;padding:1px 7px;border-radius:999px;background:#eef0ee;color:var(--mute)}
+.cs-pip.part{background:#fff6dc;color:var(--ink2)}
+.cs-pip.done{background:#E3F3E8;color:#2E7D4F}
+.cs-new{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700}
+.cs-new:hover{border-color:var(--gold)}
+.cs-note{margin:6px 2px 0;font-size:11.5px;color:var(--mute)}
 body.flow #cside{bottom:58px;z-index:7;box-shadow:8px 0 30px rgba(0,0,0,.15)}
 body.flow #qnav .qh .cl{display:none}
 body.flow #qnav .qh .t{font-size:13.5px}
 
 /* ---------- 시험지 모드 (exam.js) · 장 사이드바 아래 전환 단추 ---------- */
 .cs-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.cs-exam{display:block;width:100%;border:1.5px solid var(--gold);background:var(--gold);color:#fff;border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:700}
 .cs-exam:hover{filter:brightness(1.08)}
-body.exam .cs-exam{background:#fff;color:var(--gold)}
 body.exam #stage,body.exam #qnav,body.exam #bar{display:none}
 body.exam #cside{top:0;bottom:0}
 #exam{position:fixed;top:0;bottom:0;right:0;left:var(--cs-w,0px);overflow-y:auto;z-index:4;background:#e9ebe6}

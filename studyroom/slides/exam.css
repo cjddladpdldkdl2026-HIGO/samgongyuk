@@ -10,12 +10,33 @@
 .ex-tool .ex-exit{border-color:#1f8f73;color:#1f8f73;font-weight:700}
 
 .ex-scale{padding:10px 10px 6px}
+/* 오른쪽 정답 확인 막대 — 스크롤해도 화면에 계속 보임 */
+.ex-body{align-self:stretch;display:flex;justify-content:center;align-items:flex-start}
+.ex-rail{position:sticky;top:var(--ex-rail-top,58px);flex:none;width:124px;margin:10px 0 0 6px;display:flex;flex-direction:column;gap:10px;font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+.ex-rail .ex-check{border:0;border-radius:10px;padding:14px 8px;font-size:15.5px;font-weight:800;background:#111;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.ex-rail .ex-check:hover{background:#333}
+.ex-rail .ex-redo{border:1px solid #bbb;border-radius:10px;padding:9px 6px;font-size:13px;font-weight:700;background:#fff;color:#111}
+.ex-rail .ex-redo:hover{border-color:#111}
+.ex-rscore{background:#fff;border:1.5px solid var(--ex-ok);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:#555}
+.ex-rscore b{display:block;font-size:20px;color:var(--ex-ok)}
+.ex-bars{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #dcdfdb;border-radius:10px;padding:8px}
+.ex-bar{display:flex;align-items:center;gap:8px;border:0;background:none;padding:3px 2px;border-radius:6px;color:#1b1b1b}
+.ex-bar:hover{background:#f1f3f0}
+.ex-bar b{width:28px;text-align:right;font-size:13.5px;font-family:"Noto Serif KR",serif}
+.ex-bar i{flex:1;height:12px;border-radius:6px;border:1.5px solid #b9bdb8;background:#fff}
+.ex-bar.ok i{background:var(--ex-ok);border-color:var(--ex-ok)}
+.ex-bar.no i{background:var(--ex-no);border-color:var(--ex-no)}
+.ex-bar.sh i{background:#cfd4cf;border-color:#cfd4cf}
+.ex-legend{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#666;padding:0 4px}
+.ex-legend span{display:flex;align-items:center;gap:6px}
+.ex-legend i{display:inline-block;width:16px;height:8px;border-radius:4px;border:1.5px solid #b9bdb8;background:#fff}
+.ex-legend i.ok{background:var(--ex-ok);border-color:var(--ex-ok)}
+.ex-legend i.no{background:var(--ex-no);border-color:var(--ex-no)}
+.ex-q.flash{animation:exflash 1.2s ease}
+@keyframes exflash{0%,40%{background:#fff4c2}100%{background:transparent}}
 .ex-page{width:794px;min-height:1123px;background:#fff;box-shadow:0 6px 28px rgba(20,30,20,.13);padding:28px 30px 20px;display:flex;flex-direction:column}
 .ex-top{display:flex;align-items:center;gap:12px;font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:12.5px;color:var(--ex-mute);margin-bottom:14px}
 .ex-top>span:first-child{flex:1}
-.ex-top .ex-check,.ex-top .ex-redo{border:0;border-radius:8px;padding:8px 18px;font-size:14px;font-weight:700;background:#111;color:#fff}
-.ex-top .ex-check:hover{background:#333}
-.ex-top .ex-redo{background:#fff;color:#111;border:1px solid #bbb}
 .ex-top .ex-pscore{font-size:14px;font-weight:800;color:var(--ex-ok)}
 
 .ex-head{text-align:center;border-bottom:2.5px solid var(--ex-ink);padding-bottom:12px}

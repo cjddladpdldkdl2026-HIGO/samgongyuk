@@ -11,8 +11,48 @@
   var UIKEY = 'mypt.kdeck.ui';
   var MINFIG = 5;   // 해설에 그림 번호가 있거나 교과서 같은 쪽 그림일 때만 붙임 (그 외엔 그림 없음)
 
+  var RANDKEY = 'mypt.kdeck.rand', RAND_N = 20;
+  // 문제집 찾기: 장(k5…), 기말고사(final, final-k5…), 무작위(final-rand), 주제만 골라 풀기(<문제집>~<주제 번호>)
   function findC(cid) {
-    return cid === 'final' ? KIN.final : String(cid).indexOf('final-') === 0 ? (KIN.finals || {})[cid] : CHS.filter(function (c) { return c.id === cid; })[0];
+    cid = String(cid);
+    if (cid === 'final-rand') return randC();
+    var t = cid.indexOf('~');
+    if (t > 0) {
+      var B = findC(cid.slice(0, t)), g = B && subGroups(B)[+cid.slice(t + 1)];
+      if (!g) return null;
+      return { id: cid, no: B.no, name: B.name, en: B.en, pages: B.pages, slides: B.slides, questions: g.qs,
+        label: labelOf(B) + ' · ' + g.label, figId: B.figId || B.id, ansId: B.id };
+    }
+    return cid === 'final' ? KIN.final : cid.indexOf('final-') === 0 ? (KIN.finals || {})[cid] : CHS.filter(function (c) { return c.id === cid; })[0];
+  }
+  function isFinal(id) { return String(id) === 'final' || String(id).indexOf('final-') === 0; }
+  function baseOf(id) { return String(id).split('~')[0]; }
+  function labelOf(B) { return B.label || (B.id === 'final' ? '힌트 순서 전체' : B.no + '장 ' + String(B.name).replace(' 기말고사', '')); }
+  // 장 안의 주제 묶음: 기말고사는 교수님 힌트, 장 문제풀이는 교과서 큰 제목(골학·관절학 …)
+  function subGroups(B) {
+    if (B._groups) return B._groups;
+    var out = [], at = {};
+    (B.questions || []).forEach(function (q) {
+      var k = isFinal(B.id) ? q.hint : q.sec; if (!k) return;
+      if (at[k] == null) { at[k] = out.length; out.push({ key: k, label: String(k).replace(/^힌트\s*/, ''), qs: [] }); }
+      out[at[k]].qs.push(q);
+    });
+    B._groups = out.length > 1 || isFinal(B.id) ? out : [];
+    return B._groups;
+  }
+  // 기말고사 전체(145문제)에서 무작위 20문제 — 뽑은 문제는 기억해 두고 "새로 뽑기" 때만 바꿈
+  function drawRand() {
+    var all = ((KIN.final || {}).questions || []).map(function (q) { return q.id; });
+    for (var i = all.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = all[i]; all[i] = all[j]; all[j] = t; }
+    saveJ(RANDKEY, { ids: all.slice(0, RAND_N), at: Date.now() });
+    ['mypt.kdeck.ans.final-rand', 'mypt.exam.kin.final-rand', 'mypt.kdeck.q.final-rand'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* 무시 */ } });
+  }
+  function randC() {
+    var F = KIN.final; if (!F) return null;
+    var R = loadJ(RANDKEY); if (!R.ids || !R.ids.length) { drawRand(); R = loadJ(RANDKEY); }
+    var by = {}; F.questions.forEach(function (q) { by[q.id] = q; });
+    var qs = R.ids.map(function (id) { return by[id]; }).filter(Boolean);
+    return { id: 'final-rand', no: F.no, name: '무작위 ' + qs.length + '문제', label: '🎲 무작위 ' + qs.length + '문제', en: F.en, slides: F.slides, questions: qs, figId: F.id };
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function hl(s) { return esc(s).replace(/==([\s\S]+?)==/g, '<mark class="hl">$1</mark>').replace(/\n/g, '<br>'); }
@@ -72,14 +112,15 @@
     return pool.filter(function (p) { return p.sc >= Math.max(MINFIG, top * 0.35); }).slice(0, 2).map(function (p) { return p.f; });
   }
 
-  // 사이드바에 보일 장 목록 (장 문제풀이면 5~8장, 기말고사면 힌트순 + 장별)
+  // 사이드바 위쪽 장 단추 (장 문제풀이면 5~8장, 기말고사면 힌트 순서 · 5~8장 · 무작위 20문제)
   function groupItems() {
-    if (CID === 'final' || String(CID).indexOf('final-') === 0) {
-      var a = KIN.final ? [{ id: 'final', label: '🎯 힌트 순서 (전체)', n: KIN.final.questions.length }] : [];
-      Object.keys(KIN.finals || {}).forEach(function (id) { var F = KIN.finals[id]; a.push({ id: id, label: F.no + '장 ' + F.name.replace(' 기말고사', ''), n: F.questions.length }); });
+    if (isFinal(CID)) {
+      var a = KIN.final ? [{ id: 'final', label: '🎯 힌트 순서', sub: '전체' }] : [];
+      Object.keys(KIN.finals || {}).forEach(function (id) { var F = KIN.finals[id]; a.push({ id: id, label: F.no + '장', sub: F.name.replace(' 기말고사', '') }); });
+      if (KIN.final) a.push({ id: 'final-rand', label: '🎲 무작위', sub: RAND_N + '문제' });
       return a;
     }
-    return CHS.map(function (c) { return { id: c.id, label: c.no + '장 ' + c.name, n: (c.questions || []).length }; });
+    return CHS.map(function (c) { return { id: c.id, label: c.no + '장', sub: c.name }; });
   }
 
   function load(cid) {
@@ -87,8 +128,8 @@
     if (!C) { document.body.textContent = '장을 찾지 못했어요: ' + cid; return; }
     QS = C.questions || [];
     CH = 'CHAPTER ' + C.no;
-    CNAME = C.no + '장 ' + C.name;
-    KEY = 'mypt.kdeck.' + (QUIZ ? 'q.' : '') + CID; AKEY = 'mypt.kdeck.ans.' + CID;
+    CNAME = C.label || (C.no + '장 ' + C.name);
+    KEY = 'mypt.kdeck.' + (QUIZ ? 'q.' : '') + CID; AKEY = 'mypt.kdeck.ans.' + (C.ansId || CID);
     ANS = loadJ(AKEY);
     S = []; TP = [];
 
@@ -107,7 +148,7 @@
     }
     // 2) 주제 슬라이드 (문제풀이 모드에서도 만들어 두고 "관련 이론 다시 보기"에 씀)
     (C.slides || []).forEach(function (s) {
-      var left = '', fref = s._fig || [C.id, TP.length], fl = figRef(fref);
+      var left = '', fref = s._fig || [C.figId || C.id, TP.length], fl = figRef(fref);
       if (s.items && s.items.length) left += '<ul class="small">' + s.items.map(function (x) { return '<li>' + hl(x) + '</li>'; }).join('') + '</ul>';
       if (s.cards && s.cards.length) left += '<div class="cards ' + (s.cards.length >= 3 ? 'c3' : 'c2') + '">' + s.cards.map(function (c, i) {
         return '<div class="card ' + ['b', 't', 'm', 'g'][i % 4] + '"><h4>' + hl(c.h) + '</h4>' + (c.items || []).map(hl).join('<br>') + '</div>';
@@ -208,8 +249,7 @@
       '<div id="qnList">' + QS.map(function (_, k) { return '<button type="button" class="qn" data-k="' + k + '">' + (k + 1) + '</button>'; }).join('') + '<button type="button" class="qn res" data-k="res">결과</button></div></div>';
   }
   function sideHtml() {
-    return '<aside id="cside" aria-label="장 선택"><h3>뉴만 임상운동학</h3><div id="csList"></div>' +
-      '<div class="cs-foot"><button type="button" id="exToggle" class="cs-exam"></button></div></aside>';
+    return '<aside id="cside" aria-label="장 선택"><h3>뉴만 임상운동학 · ' + (isFinal(CID) ? '기말고사' : '문제풀이') + '</h3><div id="csList"></div></aside>';
   }
 
   // ---------- 시험지 모드 (slides/exam.js) ----------
@@ -222,10 +262,10 @@
     var box = $('exam'); if (box) box.remove();
     var on = examOn();
     document.body.classList.toggle('exam', on);
-    var tg = $('exToggle'); if (tg) tg.textContent = on ? '✎ 한 문제씩 풀기로' : '📝 시험지 모드로 풀기';
+    updSide();
     if (on) {
       box = document.createElement('div'); box.id = 'exam'; document.body.appendChild(box);
-      var fin = CID === 'final' || String(CID).indexOf('final-') === 0;
+      var fin = isFinal(CID);
       EXI = window.ExamPaper.mount(box, {
         key: 'mypt.exam.kin.' + CID,
         title: '임상운동학 ' + (fin ? '기말고사' : '문제풀이'),
@@ -245,18 +285,44 @@
     }
     layout();
   }
-  function progressOf(id, n, qs) {
-    var A = id === CID ? ANS : loadJ('mypt.kdeck.ans.' + id), done = 0, ok = 0;
+  // 답 기록: 주제만 골라 푼 것도 그 장의 기록에 같이 남음 (ansId)
+  function progressOf(ansId, qs) {
+    var A = ansId === (C.ansId || CID) ? ANS : loadJ('mypt.kdeck.ans.' + ansId), done = 0, ok = 0;
     qs.forEach(function (q) { var p = A[q.id]; if (p == null) return; done++; if (p === q.a) ok++; });
-    return { done: done, ok: ok, n: n };
+    return { done: done, ok: ok, n: qs.length };
   }
+  function pipHtml(p) { return '<span class="cs-pip' + (p.done === p.n && p.n ? ' done' : p.done ? ' part' : '') + '">' + p.done + '/' + p.n + '</span>'; }
+  // 기능해부학 순환학습 사이드바와 같은 모양: 장 단추 → 장 이름·현황 → 시험지 단추 → 주제 목록(누르면 그 주제 문제만)
   function updSide() {
     var el = $('csList'); if (!el) return;
-    el.innerHTML = groupItems().map(function (g) {
-      var c = findC(g.id), p = progressOf(g.id, g.n, (c && c.questions) || []);
-      return '<button type="button" class="cs-item' + (g.id === CID ? ' cur' : '') + '" data-id="' + esc(g.id) + '">' + esc(g.label) +
-        '<small>' + p.n + '문제 · 푼 ' + p.done + ' · 정답 ' + p.ok + '</small><i style="width:' + (p.n ? Math.round(p.done / p.n * 100) : 0) + '%"></i></button>';
-    }).join('');
+    var base = baseOf(CID), B = findC(base) || C;
+    var tabs = '<div class="cs-tabs" role="group" aria-label="장">' + groupItems().map(function (g) {
+      var c = g.id === base ? B : findC(g.id), p = progressOf(g.id, (c && c.questions) || []);
+      // 장마다 마지막으로 푼 기록: 맞힌 수 / 푼 수
+      var sc = p.done ? '<b class="cs-sc' + (p.ok / p.done >= 0.8 ? ' hi' : p.ok / p.done < 0.6 ? ' lo' : '') + '">' + p.ok + '/' + p.done + ' 맞힘</b>' : '<b class="cs-sc">' + p.n + '문제</b>';
+      return '<button type="button" class="cs-go" data-id="' + esc(g.id) + '" aria-pressed="' + (g.id === base) + '" title="' + esc(g.label + ' ' + g.sub + ' · ' + p.n + '문제 중 ' + p.done + '개 풂, ' + p.ok + '개 맞힘') + '">' +
+        '<span class="cs-l">' + esc(g.label) + '</span><small>' + esc(g.sub) + '</small>' + sc + '</button>';
+    }).join('') + '</div>';
+    var pb = progressOf(B.id, B.questions || []), pc = progressOf(C.ansId || CID, QS);
+    var head = '<div class="cs-unit"><span class="path">' + (isFinal(CID) ? '기말고사' : '문제풀이') + (CID !== base ? ' · ' + esc(labelOf(B)) : '') + '</span>' +
+      '<h2>' + esc(CID !== base ? CNAME.split(' · ').slice(1).join(' · ') : labelOf(B)) + '</h2>' +
+      '<span class="meta">' + QS.length + '문제 · 푼 ' + pc.done + ' · 정답 ' + pc.ok + (pc.done ? ' (' + Math.round(pc.ok / pc.done * 100) + '%)' : '') + '</span></div>';
+    var exb = window.ExamPaper ? '<button type="button" id="exToggle" class="cs-exam' + (examOn() ? '' : ' pri') + '">' + (examOn() ? '✎ 한 문제씩 풀기로' : '📝 시험지 모드로 풀기') + '</button>' : '';
+    var list = '';
+    if (base === 'final-rand') {
+      list = '<div class="cs-sec"><h4>무작위 문제 <span>기말고사 전체 ' + ((KIN.final || {}).questions || []).length + '문제 중</span></h4>' +
+        '<button type="button" id="csRand" class="cs-new">🔄 새로 ' + RAND_N + '문제 뽑기</button><p class="cs-note">새로 뽑으면 지금 무작위 문제의 답은 지워져요.</p></div>';
+    } else {
+      var gs = subGroups(B);
+      if (gs.length) list = '<div class="cs-sec"><h4>' + (isFinal(base) ? '힌트별 문제' : '주제별 문제') + ' <span>누르면 그 문제만</span></h4><table class="cs-tbl"><tbody>' +
+        '<tr class="cs-go' + (CID === base ? ' cur' : '') + '" data-id="' + esc(base) + '"><td class="tn">전체 문제</td><td>' + pipHtml(pb) + '</td></tr>' +
+        gs.map(function (g, i) {
+          var id = base + '~' + i;
+          return '<tr class="cs-go' + (CID === id ? ' cur' : '') + '" data-id="' + esc(id) + '"><td class="tn">' + esc(g.label) + '</td><td>' + pipHtml(progressOf(B.id, g.qs)) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    el.innerHTML = tabs + head + exb + list;
+    var cr = el.querySelector('tr.cur'); if (cr && cr.offsetTop > el.parentElement.clientHeight - 60) cr.scrollIntoView({ block: 'nearest' });
   }
   function updNav() {
     var nav = $('qnav'); if (!nav) return;
@@ -282,7 +348,7 @@
     document.body.classList.toggle('cs-off', !UI.cs);
     document.body.classList.toggle('qn-on', !!nav);
     document.body.style.setProperty('--qn-h', nav && !examOn() ? nav.offsetHeight + 'px' : '0px');
-    document.body.style.setProperty('--cs-w', nav && UI.cs && !flow ? '210px' : '0px');
+    document.body.style.setProperty('--cs-w', nav && UI.cs && !flow ? '250px' : '0px');
     scale(); if (slides) fitSlide(slides[cur]);
     if (EXI) EXI.fit();
     updNav();
@@ -384,7 +450,11 @@
     if (e.target.closest('#qnToggle')) { UI.qn = UI.qn ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
     if (e.target.closest('#exToggle')) { setExam(CID, !examOn()); applyExam(); return; }
     if (e.target.closest('#csToggle') || e.target.closest('#exCs')) { UI.cs = UI.cs ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
-    var ci = e.target.closest('.cs-item');
+    if (e.target.closest('#csRand')) {
+      if (!confirm('무작위 ' + RAND_N + '문제를 새로 뽑을까요? 지금 무작위 문제의 답은 지워져요.')) return;
+      drawRand(); load('final-rand'); return;
+    }
+    var ci = e.target.closest('.cs-go');
     if (ci) { if (ci.dataset.id !== CID) { if (examOn()) setExam(ci.dataset.id, true); load(ci.dataset.id); } if (window.innerWidth < 760 && UI.cs) { UI.cs = 0; saveJ(UIKEY, UI); layout(); } return; }
     var im = e.target.closest('.kfig img');
     if (im) { if (window.ExamPaper) window.ExamPaper.zoom(im.src, im.alt); else window.open(im.src, '_blank'); }

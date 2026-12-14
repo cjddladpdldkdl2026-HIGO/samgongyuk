@@ -4,7 +4,8 @@
             questions: [{ id, q, c:[보기], a:정답 번호, exHtml(해설 HTML), src, tag, type:'short', ans, figs:[{src,cap,p,note}], extra(해설 아래 HTML) }],
             onCommit(q, pick)  ← 정답 확인 때 문제마다 한 번 (원래 화면의 기록에도 남기기),
             onExit() }
-   - 문제마다 제출 단추 없음: 쪽 위의 "정답 확인" 한 번으로 그 쪽 전체를 채점
+   - 문제마다 제출 단추 없음: 오른쪽에 따라다니는 "정답 확인" 한 번으로 그 쪽 전체를 채점
+     (그 아래 이 쪽 문제 번호 막대: 푼 문제 초록 · 안 푼 문제 흰색 · 틀린 문제 빨강, 누르면 그 문제로)
    - 해설·그림은 정답 확인 뒤에만 보이고, 그때는 쪽이 A4보다 길어져도 됨
    - 쪽 넘기기는 아래 단추 (← → 키도 됨)
    ExamPaper.zoom(src, cap) → 그림 크게 보기 (✕ 로 닫기) */
@@ -12,6 +13,7 @@
   'use strict';
   var NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
   var PAGE_W = 794, PAGE_H = 1123;     // A4 (96dpi 기준 px)
+  var RAIL_W = 150;                    // 오른쪽 정답 확인 막대 폭 (사이 띄움 포함)
 
   (function css() {
     if (document.getElementById('exam-css')) return;
@@ -72,7 +74,7 @@
     }
     function headHtml() {
       return '<header class="ex-head"><h1>' + esc(o.title) + '</h1><p>' + esc(o.sub || '') + '</p></header>' +
-        '<div class="ex-meta"><span>' + esc(o.brand || '') + '</span><span>답을 고른 뒤 위의 <b>정답 확인</b>을 누르면 이 쪽이 채점돼요</span></div>';
+        '<div class="ex-meta"><span>' + esc(o.brand || '') + '</span><span>답을 고른 뒤 오른쪽 <b>정답 확인</b>을 누르면 이 쪽이 채점돼요</span></div>';
     }
 
     // 쪽 나누기: 해설을 감춘 상태에서 2문제씩 한 줄로 높이를 재서 A4 한 장에 들어가는 만큼
@@ -80,7 +82,7 @@
       var saved = st.done; st.done = {};
       var m = document.createElement('div'); m.className = 'ex-measure';
       var idx = QS.map(function (_, i) { return i; });
-      m.innerHTML = '<article class="ex-page"><div class="ex-top"><span>0</span><button type="button" class="ex-check">정답 확인</button></div>' + headHtml() + '<div class="ex-rows">' + rowsHtml(idx) + '</div><footer class="ex-foot">- 1 -</footer></article>';
+      m.innerHTML = '<article class="ex-page"><div class="ex-top"><span>0</span></div>' + headHtml() + '<div class="ex-rows">' + rowsHtml(idx) + '</div><footer class="ex-foot">- 1 -</footer></article>';
       el.appendChild(m);
       var page = m.querySelector('.ex-page'), cs = getComputedStyle(page);
       var pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
@@ -119,6 +121,23 @@
         }).join('') + '</ul>' : '<p class="ex-none">' + (all.done ? '틀린 문제가 없어요 🎉' : '아직 채점한 쪽이 없어요.') + '</p>');
       return h;
     }
+    // 문제 번호 막대 하나의 상태: 채점 전엔 고름=초록/안 고름=흰색, 채점 뒤엔 맞음=초록/틀림=빨강/안 풂=흰색
+    function barCls(i) {
+      var q = QS[i], pick = st.pick[q.id];
+      if (q.type === 'short' || !q.c) return st.done[q.id] ? ' sh' : '';
+      if (pick == null) return '';
+      return st.done[q.id] && pick !== q.a ? ' no' : ' ok';
+    }
+    function railHtml(p, checked, pc) {
+      return '<aside class="ex-rail" aria-label="정답 확인">' +
+        (checked ? '<div class="ex-rscore">이 쪽 정답<b>' + pc.ok + ' / ' + pc.n + '</b></div><button type="button" class="ex-redo">↺ 이 쪽 다시 풀기</button>'
+          : '<button type="button" class="ex-check">정답 확인</button>') +
+        '<div class="ex-bars">' + p.map(function (i) {
+          return '<button type="button" class="ex-bar' + barCls(i) + '" data-i="' + i + '" aria-label="' + (i + 1) + '번으로"><b>' + (i + 1) + '</b><i></i></button>';
+        }).join('') + '</div>' +
+        '<div class="ex-legend"><span><i class="ok"></i>' + (checked ? '맞음' : '푼 문제') + '</span>' + (checked ? '<span><i class="no"></i>틀림</span>' : '') + '<span><i></i>안 푼 문제</span></div>' +
+        '</aside>';
+    }
     function render() {
       if (dead) return;
       if (st.page > pages.length) st.page = pages.length - 1;
@@ -135,20 +154,21 @@
         '<button type="button" class="ex-pg" data-pg="' + (st.page + 1) + '"' + (res ? ' disabled' : '') + '>' + (st.page === last - 1 ? '결과 보기 ›' : '다음 쪽 ›') + '</button>';
       var body = res ? resultHtml() :
         '<div class="ex-top"><span>' + (st.page + 1) + '쪽 / ' + pages.length + ' · ' + (p.length ? (p[0] + 1) + '~' + (p[p.length - 1] + 1) + '번' : '') + '</span>' +
-        (checked ? '<span class="ex-pscore">이 쪽 정답 ' + pc.ok + ' / ' + pc.n + '</span><button type="button" class="ex-redo">이 쪽 다시 풀기</button>' : '<button type="button" class="ex-check">정답 확인</button>') + '</div>' +
+        (checked ? '<span class="ex-pscore">이 쪽 정답 ' + pc.ok + ' / ' + pc.n + '</span>' : '') + '</div>' +
         (st.page === 0 ? headHtml() : '') +
         '<div class="ex-rows">' + rowsHtml(p) + '</div><footer class="ex-foot">- ' + (st.page + 1) + ' -</footer>';
       el.innerHTML = '<div class="ex-wrap">' +
         '<div class="ex-tool">' + (o.tools || '') + '<b class="ex-tt">📝 시험지 모드</b><span class="ex-sum">' + esc(o.sub || '') + ' · 채점 ' + all.done + '/' + all.n + ' · 정답 ' + all.ok + '</span><span class="sp"></span>' +
         '<button type="button" class="ex-reset">시험지 답 모두 지우기</button><button type="button" class="ex-exit">' + esc(o.exitLabel || '✎ 한 문제씩 풀기') + '</button></div>' +
-        '<div class="ex-scale"><article class="ex-page' + (checked ? ' checked' : '') + (res ? ' result' : '') + '">' + body + '</article></div>' +
+        '<div class="ex-body"><div class="ex-scale"><article class="ex-page' + (checked ? ' checked' : '') + (res ? ' result' : '') + '">' + body + '</article></div>' +
+        (res ? '' : railHtml(p, checked, pc)) + '</div>' +
         '<nav class="ex-nav" aria-label="쪽 넘기기">' + nav + '</nav></div>';
       fit();
     }
     function fit() {
       var s = el.querySelector('.ex-scale'); if (!s) return;
       // 시험지를 화면 폭의 약 85%까지 키움 (좁으면 줄이고, 넓으면 키움 · 최대 1.3배 — 너무 키우면 한 화면에 문제가 잘림)
-      var w = el.clientWidth - 4, z = w > 0 ? Math.max(Math.min(1, w / (PAGE_W + 20)), Math.min(1.3, w * 0.85 / (PAGE_W + 20))) : 1;
+      var w = el.clientWidth - 4 - (el.querySelector('.ex-rail') ? RAIL_W : 0), z = w > 0 ? Math.max(Math.min(1, w / (PAGE_W + 20)), Math.min(1.3, w * 0.85 / (PAGE_W + 20))) : 1;
       s.style.zoom = Math.abs(z - 1) < 0.01 ? '' : z.toFixed(3);
     }
     function goPage(k) {
@@ -165,6 +185,7 @@
         var box = c.closest('.ex-q'), q = QS[+box.dataset.i], j = +c.dataset.j;
         if (st.pick[q.id] === j) delete st.pick[q.id]; else st.pick[q.id] = j;
         [].forEach.call(box.querySelectorAll('.ex-c'), function (b) { b.classList.toggle('sel', +b.dataset.j === st.pick[q.id]); });
+        var bar = el.querySelector('.ex-bar[data-i="' + box.dataset.i + '"]'); if (bar) bar.className = 'ex-bar' + barCls(+box.dataset.i);
         save(); return;
       }
       if (t.closest('.ex-check')) {
@@ -176,8 +197,16 @@
       if (t.closest('.ex-redo')) { pages[st.page].forEach(function (i) { var q = QS[i]; delete st.done[q.id]; delete st.pick[q.id]; }); save(); keepScroll(render); return; }
       if (t.closest('.ex-reset')) { if (!confirm('시험지에 고른 답과 채점을 모두 지울까요? (한 문제씩 풀기 기록은 그대로예요)')) return; st = { pick: {}, done: {}, page: 0 }; save(); render(); return; }
       if (t.closest('.ex-exit')) { if (o.onExit) o.onExit(); return; }
+      var br = t.closest('.ex-bar');
+      if (br) { var qe = el.querySelector('.ex-q[data-i="' + br.dataset.i + '"]'); if (qe) { toView(qe); qe.classList.remove('flash'); void qe.offsetWidth; qe.classList.add('flash'); } return; }
       var pg = t.closest('.ex-pg'); if (pg && !pg.disabled) { goPage(+pg.dataset.pg); return; }
       var im = t.closest('.ex-fig img'); if (im) { zoom(im.src, im.dataset.cap); }
+    }
+    // 그 문제가 화면 가운데 오도록 (시험지를 zoom 으로 키워서 scrollIntoView 가 어긋나므로 직접 계산)
+    function toView(qe) {
+      var sc = scroller(), r = qe.getBoundingClientRect();
+      if (sc) { var sr = sc.getBoundingClientRect(); sc.scrollTo({ top: sc.scrollTop + r.top - sr.top - Math.max(60, (sc.clientHeight - r.height) / 2), behavior: 'smooth' }); }
+      else window.scrollTo({ top: window.scrollY + r.top - Math.max(90, (window.innerHeight - r.height) / 2), behavior: 'smooth' });
     }
     function keepScroll(fn) { var sc = scroller(), y = sc ? sc.scrollTop : window.scrollY; fn(); if (sc) sc.scrollTop = y; else window.scrollTo(0, y); }
     function onKey(e) {

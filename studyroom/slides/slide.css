@@ -220,3 +220,4 @@ mark.hl{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;
 .side .exam-btn{width:100%;justify-content:center;padding:11px 12px;font-size:14.5px}
 body.exam #main{padding:0}
 body.exam .ex-tool{position:static}
+body.exam .ex-rail{top:80px}   /* 위 머리말(단계 줄) 밑에서 따라오게 */
