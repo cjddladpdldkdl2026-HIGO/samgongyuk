@@ -9,8 +9,8 @@
 .ex-tool button:hover{background:#f0f4f1}
 .ex-tool .ex-exit{border-color:#1f8f73;color:#1f8f73;font-weight:700}
 
-.ex-scale{padding:22px 16px 10px}
-.ex-page{width:794px;min-height:1123px;background:#fff;box-shadow:0 6px 28px rgba(20,30,20,.13);padding:44px 52px 30px;display:flex;flex-direction:column}
+.ex-scale{padding:10px 10px 6px}
+.ex-page{width:794px;min-height:1123px;background:#fff;box-shadow:0 6px 28px rgba(20,30,20,.13);padding:28px 30px 20px;display:flex;flex-direction:column}
 .ex-top{display:flex;align-items:center;gap:12px;font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:12.5px;color:var(--ex-mute);margin-bottom:14px}
 .ex-top>span:first-child{flex:1}
 .ex-top .ex-check,.ex-top .ex-redo{border:0;border-radius:8px;padding:8px 18px;font-size:14px;font-weight:700;background:#111;color:#fff}
@@ -24,9 +24,9 @@
 .ex-meta{display:flex;justify-content:space-between;gap:12px;font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:12px;color:#555;padding:10px 0 4px}
 
 .ex-rows{flex:1}
-.ex-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 30px;border-bottom:1px solid var(--ex-line)}
+.ex-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;border-bottom:1px solid var(--ex-line)}
 .ex-row:last-child{border-bottom:0}
-.ex-q{padding:18px 0 16px;min-width:0}
+.ex-q{padding:14px 0 12px;min-width:0}
 .ex-qh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-bottom:8px;font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 .ex-no{font-family:"Noto Serif KR",serif;font-size:17px}
 .ex-src,.ex-tag{font-size:11.5px;color:var(--ex-mute)}

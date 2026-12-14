@@ -147,8 +147,9 @@
     }
     function fit() {
       var s = el.querySelector('.ex-scale'); if (!s) return;
-      var w = el.clientWidth - 32;
-      s.style.zoom = w > 0 && w < PAGE_W ? (w / PAGE_W).toFixed(3) : '';
+      // 시험지를 화면 폭에 꽉 차게 (좁으면 줄이고, 넓으면 키움 · 최대 1.8배)
+      var w = el.clientWidth - 4, z = w > 0 ? Math.min(1.8, w / (PAGE_W + 20)) : 1;
+      s.style.zoom = Math.abs(z - 1) < 0.01 ? '' : z.toFixed(3);
     }
     function goPage(k) {
       if (k < 0 || k > pages.length || k === st.page) return;   // pages.length = 결과 쪽
