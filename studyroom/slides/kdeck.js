@@ -41,7 +41,7 @@
   var TP = [];
   function figs(cid, i) {
     var f = ((window.KIN_FIGS || {})[cid] || {})[i]; if (!f || !f.length) return '';
-    return '<div class="kfigs">' + f.map(function (x) { return '<figure class="kfig"><img src="' + esc(x.src) + '" alt="' + esc(x.cap) + '"><figcaption>' + esc(x.cap) + ' <span>(교과서 ' + x.p + '쪽)</span></figcaption></figure>'; }).join('') + '</div>';
+    return '<div class="kfigs">' + f.map(function (x) { return '<figure class="kfig"><img src="' + esc(x.src) + '" alt="' + esc(x.cap) + '"><figcaption>' + esc(x.cap) + ' <span>(교과서 ' + x.p + '쪽)</span>' + (x.note ? '<b class="kfig-note">' + esc(x.note) + '</b>' : '') + '</figcaption></figure>'; }).join('') + '</div>';
   }
   function words(t) { var o = {}; String(t).replace(/==/g, '').replace(/[가-힣]{2,}|[A-Za-z]{3,}/g, function (w) { o[w.toLowerCase()] = 1; }); return o; }
   (C.slides || []).forEach(function (s) {

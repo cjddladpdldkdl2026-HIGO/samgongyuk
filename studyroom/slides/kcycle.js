@@ -130,7 +130,7 @@
     if (s.table && s.table.rows) body += '<table class="stab"><thead><tr>' + s.table.head.map(function (h) { return '<th>' + hl(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       s.table.rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + hl(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
     var fk = s._fig || [c.id, S.idx], fg = ((window.KIN_FIGS || {})[fk[0]] || {})[fk[1]] || [];
-    if (fg.length) body += '<div class="kfigs">' + fg.map(function (x) { return '<figure class="kfig"><img src="' + esc(x.src) + '" alt="' + esc(x.cap) + '"><figcaption>' + esc(x.cap) + ' <span>(교과서 ' + x.p + '쪽)</span></figcaption></figure>'; }).join('') + '</div>';
+    if (fg.length) body += '<div class="kfigs">' + fg.map(function (x) { return '<figure class="kfig"><img src="' + esc(x.src) + '" alt="' + esc(x.cap) + '"><figcaption>' + esc(x.cap) + ' <span>(교과서 ' + x.p + '쪽)</span>' + (x.note ? '<b class="kfig-note">' + esc(x.note) + '</b>' : '') + '</figcaption></figure>'; }).join('') + '</div>';
     var aside = '';
     if (s.prof && s.prof.length) aside += '<div class="tip prof"><b>⭐ 교수님 강조</b><ul>' + s.prof.map(function (x) { return '<li>' + hl(x) + '</li>'; }).join('') + '</ul></div>';
     if (s.tip) aside += '<div class="tip"><b>🎓 선배 팁</b>' + hl(s.tip) + '</div>';

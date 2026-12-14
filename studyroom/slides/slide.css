@@ -214,3 +214,4 @@ mark.hl{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;
 .kfig{margin:0;flex:1 1 300px;max-width:100%;background:#fff;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:6px}
 .kfig img{display:block;width:100%;height:auto;cursor:zoom-in}
 .kfig figcaption{font-size:12.5px;color:#64748b;margin-top:4px;line-height:1.4}
+.kfig-note{display:block;color:#c2410c;font-weight:700;margin-top:3px}
