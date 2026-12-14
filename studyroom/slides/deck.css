@@ -266,3 +266,19 @@ body.qflow .kq-side .kfig figcaption{font-size:13.5px}
 body.qflow .kq-result h2 .en{font-size:16px}
 body.qflow .kq-result .small{font-size:17px}
 body.qflow .kq-result .toc a{font-size:17px}
+
+/* 문제 번호 줄: 기본 한 줄(옆으로 넘김) · "번호 전체"를 누르면 여러 줄 */
+#qnList{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;scrollbar-width:thin}
+#qnav.all #qnList{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;max-height:132px}
+.qn{flex:none}
+
+/* 세 풀이 화면(순환학습·한 문제씩·시험지) 공통 색과 표시: 정답 초록 · 오답 빨강, 보기 끝에 "정답"/"내 답" */
+.kq-c.ok{background:#E3F3E8;border-color:#2E7D4F}
+.kq-c.no{background:#FBE7E4;border-color:#B83A2E}
+.kq-c.ok .kq-n{color:#2E7D4F}.kq-c.no .kq-n{color:#B83A2E}
+.kq-c.ok::after,.kq-c.no::after{margin-left:auto;padding-left:12px;flex:none;font-size:.62em;font-weight:800;align-self:center}
+.kq-c.ok::after{content:"정답";color:#2E7D4F}
+.kq-c.no::after{content:"내 답";color:#B83A2E}
+.kq-ex b.r{color:#2E7D4F}.kq-ex b.w{color:#B83A2E}
+.qn.ok{background:#E3F3E8;border-color:#2E7D4F;color:#2E7D4F}
+.qn.no{background:#FBE7E4;border-color:#B83A2E;color:#B83A2E}

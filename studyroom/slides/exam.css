@@ -1,5 +1,5 @@
 /* 시험지 모드 (exam.js) — A4 2단 시험지 */
-.ex-wrap{--ex-ink:#1b1b1b;--ex-mute:#8a8a8a;--ex-line:#d9d9d9;--ex-ok:#1f8f73;--ex-no:#d9573a;min-height:100%;background:#e9ebe6;display:flex;flex-direction:column;align-items:center;font-family:"Noto Serif KR","Nanum Myeongjo","Batang",serif;color:var(--ex-ink)}
+.ex-wrap{--ex-ink:#1b1b1b;--ex-mute:#8a8a8a;--ex-line:#d9d9d9;--ex-ok:#2E7D4F;--ex-no:#B83A2E;min-height:100%;background:#e9ebe6;display:flex;flex-direction:column;align-items:center;font-family:"Noto Serif KR","Nanum Myeongjo","Batang",serif;color:var(--ex-ink)}
 .ex-wrap button{font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;cursor:pointer}
 .ex-tool{position:sticky;top:0;z-index:3;align-self:stretch;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid #e3e5e1;font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:14px}
 .ex-tool .ex-tt{white-space:nowrap}
@@ -42,9 +42,9 @@
 .ex-c.sel .n{background:#111;color:#fff;font-weight:700}
 .ex-c.sel .t{font-weight:700}
 .ex-c[disabled]{cursor:default}
-.ex-c.ans{background:#e8f6ec}
+.ex-c.ans{background:#E3F3E8}
 .ex-c.ans .n{background:var(--ex-ok);color:#fff}
-.ex-c.wrong{background:#fdf0ee}
+.ex-c.wrong{background:#FBE7E4}
 .ex-c.wrong .t{text-decoration:line-through;text-decoration-color:var(--ex-no)}
 .ex-c.wrong .n{background:var(--ex-no);color:#fff}
 .ex-blank{font-size:15px;margin:6px 0 0}
@@ -83,3 +83,21 @@
 .ex-pg{white-space:nowrap;flex:none}
 .ex-pgs{flex-wrap:nowrap;align-items:center}
 .ex-gap{color:#999;padding:0 2px}
+.ex-c.ans::after,.ex-c.wrong::after{margin-left:auto;padding-left:10px;flex:none;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:11.5px;font-weight:800;align-self:center}
+.ex-c.ans::after{content:"정답";color:var(--ex-ok)}
+.ex-c.wrong::after{content:"내 답";color:var(--ex-no)}
+.ex-pg.done{background:#E3F3E8;border-color:#2E7D4F}
+/* 결과 쪽 */
+.ex-res{display:flex;align-items:center;gap:24px;padding:22px 4px 8px;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:14.5px;line-height:1.7;color:#444}
+.ex-big b{font-size:56px;line-height:1;color:var(--ex-ok);font-family:"Noto Serif KR",serif}
+.ex-big span{font-size:22px;color:#777;margin-left:4px}
+.ex-h3{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:15px;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--ex-line)}
+.ex-h3 small{font-weight:400;color:#999;font-size:12px;margin-left:6px}
+.ex-plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.ex-pitem{text-align:left}
+.ex-pitem small{display:block;color:#777;font-size:11.5px}
+.ex-wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.ex-wl .ex-pg{width:100%;text-align:left;white-space:normal;line-height:1.5;font-size:13.5px}
+.ex-wl small{color:#999;margin-left:6px}
+.ex-none{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#555}
+.ex-pg.res{font-weight:700}

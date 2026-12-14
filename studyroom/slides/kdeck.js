@@ -200,9 +200,10 @@
 
   // ---------- 문제 번호 줄 · 장 사이드바 ----------
   function navHtml() {
-    return '<div id="qnav"' + (UI.qn ? '' : ' class="closed"') + '><div class="qh">' +
+    return '<div id="qnav" class="' + (UI.qn ? '' : 'closed') + (UI.qall ? ' all' : '') + '"><div class="qh">' +
       '<button type="button" class="tg" id="csToggle" aria-label="장 목록 접기·펴기">☰ 장</button>' +
       '<b class="t">' + esc(CNAME) + '</b><span class="cl" id="qnCur"></span><span class="sp"></span>' +
+      '<button type="button" class="tg" id="qnAll" aria-label="문제 번호 한 줄·전체 보기"></button>' +
       '<button type="button" class="tg" id="qnToggle" aria-label="문제 번호 접기·펴기"></button></div>' +
       '<div id="qnList">' + QS.map(function (_, k) { return '<button type="button" class="qn" data-k="' + k + '">' + (k + 1) + '</button>'; }).join('') + '<button type="button" class="qn res" data-k="res">결과</button></div></div>';
   }
@@ -213,7 +214,9 @@
 
   // ---------- 시험지 모드 (slides/exam.js) ----------
   var EXI = null;
-  function examOn() { return QUIZ && !!UI.exam && !!window.ExamPaper; }
+  // 시험지 모드는 문제집(장·기말고사)마다 따로 기억
+  function examOn() { return QUIZ && !!(UI.exams || {})[CID] && !!window.ExamPaper; }
+  function setExam(id, on) { UI.exams = UI.exams || {}; if (on) UI.exams[id] = 1; else delete UI.exams[id]; delete UI.exam; saveJ(UIKEY, UI); }
   function applyExam() {
     if (EXI) { EXI.destroy(); EXI = null; }
     var box = $('exam'); if (box) box.remove();
@@ -237,7 +240,7 @@
           };
         }),
         onCommit: function (q, pick) { ANS[q.id] = pick; saveJ(AKEY, ANS); paint(QS.map(function (x) { return x.id; }).indexOf(q.id)); },
-        onExit: function () { UI.exam = 0; saveJ(UIKEY, UI); applyExam(); }
+        onExit: function () { setExam(CID, false); applyExam(); }
       });
     }
     layout();
@@ -265,14 +268,17 @@
     var k0 = cur - qStart, ok = 0, done = 0;
     QS.forEach(function (q) { var p = ANS[q.id]; if (p == null) return; done++; if (p === q.a) ok++; });
     $('qnCur').textContent = (k0 >= 0 && k0 < QS.length ? '지금 ' + (k0 + 1) + '번 · ' : '') + '푼 ' + done + '/' + QS.length + ' · 정답 ' + ok;
-    $('qnToggle').textContent = UI.qn ? '문제 번호 접기 ▲' : '문제 번호 펴기 ▼';
+    $('qnToggle').textContent = UI.qn ? '번호 접기' : '문제 번호 펴기 ▼';
+    $('qnAll').textContent = UI.qall ? '한 줄로 ▲' : '번호 전체 ▼'; $('qnAll').hidden = !UI.qn;
     $('csToggle').setAttribute('aria-expanded', UI.cs ? 'true' : 'false');
-    var c = nav.querySelector('.qn.cur'); if (c && UI.qn) { var l = $('qnList'), top = c.offsetTop - l.offsetTop; if (top < l.scrollTop || top + c.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = Math.max(0, top - 6); }
+    var c = nav.querySelector('.qn.cur'), l = $('qnList');
+    if (c && UI.qn && UI.qall) { var top = c.offsetTop - l.offsetTop; if (top < l.scrollTop || top + c.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = Math.max(0, top - 6); }
+    else if (c && UI.qn) { var left = c.offsetLeft - l.offsetLeft; if (left < l.scrollLeft || left + c.offsetWidth > l.scrollLeft + l.clientWidth) l.scrollLeft = Math.max(0, left - l.clientWidth / 2); }
   }
   // 위·왼쪽 줄 높이·폭만큼 슬라이드 판을 비켜 줌
   function layout() {
     var nav = $('qnav'), flow = window.innerWidth < 760;
-    nav && nav.classList.toggle('closed', !UI.qn);
+    if (nav) { nav.classList.toggle('closed', !UI.qn); nav.classList.toggle('all', !!UI.qall); }
     document.body.classList.toggle('cs-off', !UI.cs);
     document.body.classList.toggle('qn-on', !!nav);
     document.body.style.setProperty('--qn-h', nav && !examOn() ? nav.offsetHeight + 'px' : '0px');
@@ -374,11 +380,12 @@
     var g = e.target.closest('.kq-go'); if (g) { e.preventDefault(); show(+g.dataset.i); return; }
     if (e.target.closest('.kq-reset')) { ANS = {}; saveJ(AKEY, ANS); QS.forEach(function (_, k) { paint(k); }); show(qStart); return; }
     var qn = e.target.closest('.qn'); if (qn) { show(qn.dataset.k === 'res' ? slides.length - 1 : qStart + (+qn.dataset.k)); return; }
+    if (e.target.closest('#qnAll')) { UI.qall = UI.qall ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
     if (e.target.closest('#qnToggle')) { UI.qn = UI.qn ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
-    if (e.target.closest('#exToggle')) { UI.exam = UI.exam ? 0 : 1; saveJ(UIKEY, UI); applyExam(); return; }
+    if (e.target.closest('#exToggle')) { setExam(CID, !examOn()); applyExam(); return; }
     if (e.target.closest('#csToggle') || e.target.closest('#exCs')) { UI.cs = UI.cs ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
     var ci = e.target.closest('.cs-item');
-    if (ci) { if (ci.dataset.id !== CID) { load(ci.dataset.id); } if (window.innerWidth < 760 && UI.cs) { UI.cs = 0; saveJ(UIKEY, UI); layout(); } return; }
+    if (ci) { if (ci.dataset.id !== CID) { if (examOn()) setExam(ci.dataset.id, true); load(ci.dataset.id); } if (window.innerWidth < 760 && UI.cs) { UI.cs = 0; saveJ(UIKEY, UI); layout(); } return; }
     var im = e.target.closest('.kfig img');
     if (im) { if (window.ExamPaper) window.ExamPaper.zoom(im.src, im.alt); else window.open(im.src, '_blank'); }
   });

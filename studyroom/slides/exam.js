@@ -102,10 +102,28 @@
       list.forEach(function (i) { var q = QS[i]; if (q.type === 'short' || !q.c) return; n++; if (!st.done[q.id]) return; done++; if (st.pick[q.id] === q.a) ok++; });
       return { n: n, done: done, ok: ok };
     }
+    // 쪽마다 채점 결과·틀린 문제 모아 보기 (맨 끝 "결과" 쪽)
+    function resultHtml() {
+      var all = counts(QS.map(function (_, i) { return i; })), wrong = [], left = [];
+      QS.forEach(function (q, i) { if (q.type === 'short' || !q.c) return; if (!st.done[q.id]) left.push(i); else if (st.pick[q.id] !== q.a) wrong.push(i); });
+      function pageOf(i) { for (var k = 0; k < pages.length; k++) if (pages[k].indexOf(i) >= 0) return k; return 0; }
+      var h = '<div class="ex-top"><span>결과</span></div><header class="ex-head"><h1>채점 결과</h1><p>' + esc(o.sub || '') + '</p></header>' +
+        '<div class="ex-res"><div class="ex-big"><b>' + all.ok + '</b><span>/ ' + all.n + '</span></div><div>채점한 문제 ' + all.done + '개 · 정답률 ' + (all.done ? Math.round(all.ok / all.done * 100) : 0) + '%' + (left.length ? '<br>아직 채점 안 한 문제 ' + left.length + '개' : '') + '</div></div>' +
+        '<h3 class="ex-h3">쪽별 점수</h3><div class="ex-plist">' + pages.map(function (pp, k) {
+          var c = counts(pp), done = pp.every(function (i) { return st.done[QS[i].id]; });
+          return '<button type="button" class="ex-pg ex-pitem' + (done ? ' done' : '') + '" data-pg="' + k + '">' + (k + 1) + '쪽 <small>' + (pp[0] + 1) + '~' + (pp[pp.length - 1] + 1) + '번 · ' + (done ? c.ok + '/' + c.n : '채점 전') + '</small></button>';
+        }).join('') + '</div>' +
+        '<h3 class="ex-h3">틀린 문제 ' + wrong.length + '개 <small>누르면 그 쪽으로</small></h3>' +
+        (wrong.length ? '<ul class="ex-wl">' + wrong.map(function (i) {
+          var q = QS[i]; return '<li><button type="button" class="ex-pg" data-pg="' + pageOf(i) + '"><b>' + (i + 1) + '.</b> ' + esc(String(q.q).slice(0, 70)) + (String(q.q).length > 70 ? '…' : '') + ' <small>' + (pageOf(i) + 1) + '쪽</small></button></li>';
+        }).join('') + '</ul>' : '<p class="ex-none">' + (all.done ? '틀린 문제가 없어요 🎉' : '아직 채점한 쪽이 없어요.') + '</p>');
+      return h;
+    }
     function render() {
       if (dead) return;
-      if (st.page >= pages.length) st.page = pages.length - 1;
-      var p = pages[st.page], checked = p.every(function (i) { return st.done[QS[i].id]; }), all = counts(QS.map(function (_, i) { return i; })), pc = counts(p);
+      if (st.page > pages.length) st.page = pages.length - 1;
+      var res = st.page === pages.length, last = pages.length;   // 결과 쪽 번호 = pages.length
+      var p = res ? [] : pages[st.page], checked = !res && p.every(function (i) { return st.done[QS[i].id]; }), all = counts(QS.map(function (_, i) { return i; })), pc = counts(p);
       var nav = '<button type="button" class="ex-pg" data-pg="' + (st.page - 1) + '"' + (st.page ? '' : ' disabled') + '>‹ 이전 쪽</button><span class="ex-pgs">' +
         pages.map(function (pp, k) {
           // 쪽이 많으면 처음·끝·지금 쪽 주변만 보이고 나머지는 … 로
@@ -113,15 +131,17 @@
           if (far) return Math.abs(k - st.page) === 4 ? '<span class="ex-gap">…</span>' : '';
           var c = pp.every(function (i) { return st.done[QS[i].id]; });
           return '<button type="button" class="ex-pg n' + (k === st.page ? ' cur' : '') + (c ? ' done' : '') + '" data-pg="' + k + '" aria-label="' + (k + 1) + '쪽">' + (k + 1) + '</button>';
-        }).join('') + '</span><button type="button" class="ex-pg" data-pg="' + (st.page + 1) + '"' + (st.page < pages.length - 1 ? '' : ' disabled') + '>다음 쪽 ›</button>';
-      el.innerHTML = '<div class="ex-wrap">' +
-        '<div class="ex-tool">' + (o.tools || '') + '<b class="ex-tt">📝 시험지 모드</b><span class="ex-sum">' + esc(o.sub || '') + ' · 채점 ' + all.done + '/' + all.n + ' · 정답 ' + all.ok + '</span><span class="sp"></span>' +
-        '<button type="button" class="ex-reset">시험지 답 모두 지우기</button><button type="button" class="ex-exit">' + esc(o.exitLabel || '✎ 한 문제씩 풀기') + '</button></div>' +
-        '<div class="ex-scale"><article class="ex-page' + (checked ? ' checked' : '') + '">' +
+        }).join('') + '<button type="button" class="ex-pg n res' + (res ? ' cur' : '') + '" data-pg="' + last + '">결과</button></span>' +
+        '<button type="button" class="ex-pg" data-pg="' + (st.page + 1) + '"' + (res ? ' disabled' : '') + '>' + (st.page === last - 1 ? '결과 보기 ›' : '다음 쪽 ›') + '</button>';
+      var body = res ? resultHtml() :
         '<div class="ex-top"><span>' + (st.page + 1) + '쪽 / ' + pages.length + ' · ' + (p.length ? (p[0] + 1) + '~' + (p[p.length - 1] + 1) + '번' : '') + '</span>' +
         (checked ? '<span class="ex-pscore">이 쪽 정답 ' + pc.ok + ' / ' + pc.n + '</span><button type="button" class="ex-redo">이 쪽 다시 풀기</button>' : '<button type="button" class="ex-check">정답 확인</button>') + '</div>' +
         (st.page === 0 ? headHtml() : '') +
-        '<div class="ex-rows">' + rowsHtml(p) + '</div><footer class="ex-foot">- ' + (st.page + 1) + ' -</footer></article></div>' +
+        '<div class="ex-rows">' + rowsHtml(p) + '</div><footer class="ex-foot">- ' + (st.page + 1) + ' -</footer>';
+      el.innerHTML = '<div class="ex-wrap">' +
+        '<div class="ex-tool">' + (o.tools || '') + '<b class="ex-tt">📝 시험지 모드</b><span class="ex-sum">' + esc(o.sub || '') + ' · 채점 ' + all.done + '/' + all.n + ' · 정답 ' + all.ok + '</span><span class="sp"></span>' +
+        '<button type="button" class="ex-reset">시험지 답 모두 지우기</button><button type="button" class="ex-exit">' + esc(o.exitLabel || '✎ 한 문제씩 풀기') + '</button></div>' +
+        '<div class="ex-scale"><article class="ex-page' + (checked ? ' checked' : '') + (res ? ' result' : '') + '">' + body + '</article></div>' +
         '<nav class="ex-nav" aria-label="쪽 넘기기">' + nav + '</nav></div>';
       fit();
     }
@@ -131,7 +151,7 @@
       s.style.zoom = w > 0 && w < PAGE_W ? (w / PAGE_W).toFixed(3) : '';
     }
     function goPage(k) {
-      if (k < 0 || k >= pages.length || k === st.page) return;
+      if (k < 0 || k > pages.length || k === st.page) return;   // pages.length = 결과 쪽
       st.page = k; save(); render();
       var sc = scroller(); if (sc) sc.scrollTop = 0; window.scrollTo(0, 0);
     }

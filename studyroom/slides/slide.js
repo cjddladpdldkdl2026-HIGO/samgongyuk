@@ -76,9 +76,9 @@
     var seen = u.muscles.filter(function (m) { return P.seen[m.id]; }).length;
     $('#side').innerHTML = tabs +
       '<div class="unit"><span class="path">' + esc(u.chapter || '') + '</span><h2>' + esc(u.name) + '</h2><span class="meta">근육 ' + u.muscles.length + '개 · 이론 ' + seen + '/' + u.muscles.length + ' · 문제 ' + qsOf(u.id).length + '개</span></div>' +
+      (window.ExamPaper && qsOf(u.id).length ? '<button class="btn exam-btn' + (S.step === 'exam' ? '' : ' pri') + '" data-exam>' + (S.step === 'exam' ? '✎ 한 문제씩 풀기로' : '📝 시험지 모드로 풀기') + '</button>' : '') +
       '<div class="sec"><h3>근육 목록 <span>중요도 · 이론 · 문제</span></h3><table class="stbl"><thead><tr><th>근육</th><th>중요</th><th>이론</th><th>문제</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="src">중요도 <span class="g S">S</span> <span class="g A">A</span> <span class="g B">B</span> 는 내 정리 프린트의 ☆·밑줄·형광펜 표시 개수 기준입니다.<br>문제는 프린트 내용으로 만든 자작 문제입니다 (기출 아님).</p>' +
-      (window.ExamPaper && qsOf(u.id).length ? '<button class="btn exam-btn' + (S.step === 'exam' ? '' : ' pri') + '" data-exam>' + (S.step === 'exam' ? '✎ 한 문제씩 풀기로' : '📝 시험지 모드로 풀기') + '</button>' : '');
+      '<p class="src">중요도 <span class="g S">S</span> <span class="g A">A</span> <span class="g B">B</span> 는 내 정리 프린트의 ☆·밑줄·형광펜 표시 개수 기준입니다.<br>문제는 프린트 내용으로 만든 자작 문제입니다 (기출 아님).</p>';
   }
 
   // ---------- 시험지 모드 (slides/exam.js) ----------
