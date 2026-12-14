@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>그 어떤 교수님에게도 비밀이에요</title>
+<title>비밀이에요</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2300,7 +2300,7 @@ function buildLoginCard() {
     symbolImg.alt = '로고';
     symbolImg.className = 'pt-login-symbol';
     titleLine1.appendChild(symbolImg);
-    titleLine1.appendChild(el('span', null, '그 어떤 교수님에게도'));
+    titleLine1.appendChild(el('span', null, '비밀이에요 🤫'));
     card.appendChild(titleLine1);
     card.appendChild(el('div', 'pt-login-title-line2', '물리치료 공부방'));
     return card;
@@ -2320,7 +2320,7 @@ function textInput(placeholder, type) {
 function renderLoginHero() {
     const hero = el('div', 'pt-login-hero');
     hero.appendChild(el('div', 'pt-login-hero-eyebrow', 'PTX+AI · 삼공육'));
-    hero.appendChild(el('div', 'pt-login-hero-title', '그 어떤 교수님에게도 비밀이에요 🤫'));
+    hero.appendChild(el('div', 'pt-login-hero-title', '비밀이에요 🤫'));
     root.appendChild(hero);
 }
 
@@ -2503,7 +2503,7 @@ function buildMobileTopbar() {
     menuBtn.textContent = '☰';
     menuBtn.addEventListener('click', () => setDrawerOpen(true));
     bar.appendChild(menuBtn);
-    const title = el('div', 'pt-mobile-title', '🤫 <b>교수님에게도 비밀이에요</b>');
+    const title = el('div', 'pt-mobile-title', '🤫 <b>비밀이에요</b>');
     title.addEventListener('click', () => setView({ type: 'home' }));
     bar.appendChild(title);
     return bar;
@@ -2631,8 +2631,8 @@ function renderAppShell() {
     logoBox.appendChild(logoImg);
     sbHeader.appendChild(logoBox);
     const sbHeaderText = el('div', null);
-    sbHeaderText.appendChild(el('div', 'pt-app-title', '그 어떤 교수님에게도'));
-    sbHeaderText.appendChild(el('div', 'pt-app-subtitle', '비밀이에요 🤫'));
+    sbHeaderText.appendChild(el('div', 'pt-app-title', '비밀이에요 🤫'));
+    sbHeaderText.appendChild(el('div', 'pt-app-subtitle', '삼공육 공부방'));
     sbHeader.appendChild(sbHeaderText);
     sidebar.appendChild(sbHeader);
     sidebar.appendChild(el('div', 'pt-app-user-line', `👤 ${escapeHtml(state.userInfo.name)}님 학습 중${state.isAdminOverride ? ' · 관리자 모드' : ''}`));
@@ -2724,7 +2724,7 @@ function renderHomeContentPage(mainEl) {
 
     const hero = el('div', 'pt-hero');
     hero.appendChild(el('div', 'pt-hero-eyebrow', 'PTX+AI · 삼공육'));
-    hero.appendChild(el('div', 'pt-hero-title', '그 어떤 교수님에게도 비밀이에요 🤫'));
+    hero.appendChild(el('div', 'pt-hero-title', '비밀이에요 🤫'));
     hero.appendChild(el('div', 'pt-hero-sub', '이야~ 내가 하다하다 이런 뻘짓을 다하는거보니 어지간히 공부가 하기싫은가 보다.. 젠장젠장.. 주여 저더러 어쩌라고...아.. 그때 아차차 하고 튀었어야 해는데..'));
     hero.appendChild(el('div', 'pt-hero-badge', '물리치료과 기능해부학 · 삼공육'));
     mainEl.appendChild(hero);
