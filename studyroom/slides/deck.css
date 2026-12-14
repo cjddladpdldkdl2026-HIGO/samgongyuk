@@ -195,17 +195,17 @@ body.flow .kfig img{max-height:none}body.flow .kfig figcaption{font-size:13px}
 
 /* ---------- 문제풀이: 문제 번호 · 해설 옆 그림 · 번호 줄 · 장 사이드바 ---------- */
 .kq-no{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;height:1.15em;padding:0 .35em;margin-right:.45em;border-radius:.3em;background:var(--gold);color:#fff;font-size:.8em;font-weight:800;font-variant-numeric:tabular-nums;vertical-align:.06em}
-.kq-main{display:flex;gap:40px;flex:1;min-height:0;align-items:flex-start}
-.kq-left{flex:1;min-width:0}
-.kq-side{width:660px;flex:none;display:flex;flex-direction:column;gap:14px}
+.kq-main{display:flex;flex-direction:column;gap:18px;flex:1;min-height:0}
+.kq-left{flex:none;min-width:0}
+.kq-side{flex:none;display:flex;flex-direction:row;gap:20px;justify-content:center}
 .kq-main:not(.has-fig) .kq-side{display:none}
-.kq-side .kfig{flex:none;padding:8px}
-.kq-side .kfig img{max-height:380px;width:100%;cursor:zoom-in}
-.kq-side .kfig figcaption{font-size:19px}
-.has-fig .kq-c{font-size:26px;padding:12px 20px}
-.has-fig .kq-ex{font-size:23px}
-body.flow .kq-main{flex-direction:column;gap:14px}
-body.flow .kq-side{width:auto}
+.kq-side .kfig{flex:1 1 0;min-width:0;max-width:760px;padding:8px}
+.kq-side .kfig img{max-height:300px;width:100%;cursor:zoom-in}
+.kq-side .kfig figcaption{font-size:19px;margin-top:4px}
+.has-fig .kq-c{font-size:26px;padding:10px 20px}
+.has-fig .kq-ex{font-size:23px;margin-top:14px}
+body.flow .kq-main{gap:14px}
+body.flow .kq-side{flex-direction:column}
 body.flow .kq-side .kfig img{max-height:none}
 body.flow .kq-no{font-size:.9em}
 
