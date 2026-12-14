@@ -11,7 +11,7 @@ window.KIN.chapters.push({
         '==위팔자관절(humero-ulnar joint)== + ==위팔노관절(humeroradial joint)== = 팔꿈치',
         '==몸쪽노자관절(proximal radio-ulnar joint)== + ==먼쪽노자관절(distal radio-ulnar joint)== = 아래팔',
         '팔꿈치 굽힘·폄 → 팔의 기능적 길이 조절 (식사하기, 손뻗기, 던지기, 개인위생)',
-        '노자관절 한 쌍 → 어깨 운동 없이 손바닥을 위로(==뒤침 supination)·아래로(==엎침 pronation)',
+        '노자관절 한 쌍 → 어깨 운동 없이 손바닥을 위로(==뒤침== supination)·아래로(==엎침== pronation)',
         '뒤침·엎침은 팔꿈치 굽힘·폄과 함께 또는 따로 수행할 수 있다'
       ],
       table: { head: ['관절', '이루는 뼈', '주된 운동'], rows: [
