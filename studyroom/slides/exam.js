@@ -1,0 +1,181 @@
+/* 시험지 모드 (A4 크기 · 2단 시험지) — 임상운동학 문제풀이·기말고사(kdeck.js), 기능해부학 순환학습(slide.js) 공용
+   ExamPaper.mount(el, opts) → { destroy() }
+   opts = { key(저장 이름), title, sub, brand, tools(왼쪽 위에 넣을 단추 HTML), exitLabel,
+            questions: [{ id, q, c:[보기], a:정답 번호, exHtml(해설 HTML), src, tag, type:'short', ans, figs:[{src,cap,p,note}], extra(해설 아래 HTML) }],
+            onCommit(q, pick)  ← 정답 확인 때 문제마다 한 번 (원래 화면의 기록에도 남기기),
+            onExit() }
+   - 문제마다 제출 단추 없음: 쪽 위의 "정답 확인" 한 번으로 그 쪽 전체를 채점
+   - 해설·그림은 정답 확인 뒤에만 보이고, 그때는 쪽이 A4보다 길어져도 됨
+   - 쪽 넘기기는 아래 단추 (← → 키도 됨)
+   ExamPaper.zoom(src, cap) → 그림 크게 보기 (✕ 로 닫기) */
+(function () {
+  'use strict';
+  var NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+  var PAGE_W = 794, PAGE_H = 1123;     // A4 (96dpi 기준 px)
+
+  (function css() {
+    if (document.getElementById('exam-css')) return;
+    var l = document.createElement('link'); l.id = 'exam-css'; l.rel = 'stylesheet';
+    var me = document.currentScript && document.currentScript.src;
+    l.href = me ? me.replace(/exam\.js(\?.*)?$/, 'exam.css') : 'slides/exam.css';
+    document.head.appendChild(l);
+  })();
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function loadJ(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+  function saveJ(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 무시 */ } }
+
+  // ---------- 그림 크게 보기 ----------
+  function zoom(src, cap) {
+    var old = document.getElementById('kzoom'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'kzoom'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '그림 크게 보기');
+    d.innerHTML = '<button type="button" class="kz-x" aria-label="닫기">✕</button><figure><img src="' + esc(src) + '" alt="' + esc(cap || '') + '">' + (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>';
+    document.body.appendChild(d);
+    function close() { d.remove(); document.removeEventListener('keydown', key, true); }
+    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }
+    d.addEventListener('click', function (e) { if (e.target.closest('.kz-x') || !e.target.closest('img')) close(); });
+    document.addEventListener('keydown', key, true);
+    d.querySelector('.kz-x').focus();
+  }
+
+  // ---------- 시험지 ----------
+  function mount(el, o) {
+    var QS = o.questions || [];
+    var st = loadJ(o.key); st.pick = st.pick || {}; st.done = st.done || {}; st.page = st.page || 0;
+    function save() { saveJ(o.key, st); }
+    var pages = [], dead = false;
+
+    function figHtml(x) { return '<figure class="ex-fig"><img src="' + esc(x.src) + '" alt="' + esc(x.cap) + '" data-cap="' + esc(x.cap + ' (교과서 ' + x.p + '쪽)') + '"><figcaption>' + esc(x.cap) + ' <span>(교과서 ' + x.p + '쪽)</span>' + (x.note ? '<b>' + esc(x.note) + '</b>' : '') + '</figcaption></figure>'; }
+    function qHtml(q, i) {
+      var shown = !!st.done[q.id], pick = st.pick[q.id], short = q.type === 'short' || !q.c;
+      var mark = '';
+      if (shown && !short) mark = pick == null ? '<span class="ex-mark nb">안 풂</span>' : pick === q.a ? '<span class="ex-mark ok">정답</span>' : '<span class="ex-mark no">오답</span>';
+      var h = '<div class="ex-q' + (shown ? ' shown' : '') + '" data-i="' + i + '">' +
+        '<div class="ex-qh"><b class="ex-no">' + (i + 1) + '.</b>' + (q.src ? '<span class="ex-src">' + esc(q.src) + '</span>' : '') + (q.tag ? '<span class="ex-tag">' + esc(q.tag) + '</span>' : '') + mark + '</div>' +
+        '<p class="ex-stem">' + esc(q.q) + '</p>';
+      if (short) h += '<p class="ex-blank">답: ' + (shown ? '<b>' + esc(q.ans || '') + '</b>' : '<span></span>') + '</p>';
+      else h += '<ol class="ex-chs">' + q.c.map(function (c, j) {
+        var cls = j === pick ? ' sel' : '';
+        if (shown) { if (j === q.a) cls += ' ans'; else if (j === pick) cls += ' wrong'; }
+        return '<li><button type="button" class="ex-c' + cls + '" data-j="' + j + '"' + (shown ? ' disabled' : '') + '><span class="n">' + NUMS[j] + '</span><span class="t">' + esc(c) + '</span></button></li>';
+      }).join('') + '</ol>';
+      if (shown) {
+        h += '<div class="ex-ex">' + (short ? '' : '<b class="ex-ans">정답 ' + NUMS[q.a] + '</b> ') + (q.exHtml || '') +
+          (q.figs && q.figs.length ? '<div class="ex-figs">' + q.figs.map(figHtml).join('') + '</div>' : '') + (q.extra || '') + '</div>';
+      }
+      return h + '</div>';
+    }
+    function rowsHtml(idx) {
+      var h = '';
+      for (var r = 0; r < idx.length; r += 2) h += '<div class="ex-row">' + qHtml(QS[idx[r]], idx[r]) + (idx[r + 1] != null ? qHtml(QS[idx[r + 1]], idx[r + 1]) : '<div class="ex-q empty"></div>') + '</div>';
+      return h;
+    }
+    function headHtml() {
+      return '<header class="ex-head"><h1>' + esc(o.title) + '</h1><p>' + esc(o.sub || '') + '</p></header>' +
+        '<div class="ex-meta"><span>' + esc(o.brand || '') + '</span><span>답을 고른 뒤 위의 <b>정답 확인</b>을 누르면 이 쪽이 채점돼요</span></div>';
+    }
+
+    // 쪽 나누기: 해설을 감춘 상태에서 2문제씩 한 줄로 높이를 재서 A4 한 장에 들어가는 만큼
+    function paginate() {
+      var saved = st.done; st.done = {};
+      var m = document.createElement('div'); m.className = 'ex-measure';
+      var idx = QS.map(function (_, i) { return i; });
+      m.innerHTML = '<article class="ex-page"><div class="ex-top"><span>0</span><button type="button" class="ex-check">정답 확인</button></div>' + headHtml() + '<div class="ex-rows">' + rowsHtml(idx) + '</div><footer class="ex-foot">- 1 -</footer></article>';
+      el.appendChild(m);
+      var page = m.querySelector('.ex-page'), cs = getComputedStyle(page);
+      var pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      var fixed = pad + m.querySelector('.ex-top').offsetHeight + m.querySelector('.ex-foot').offsetHeight + 8;
+      var headH = m.querySelector('.ex-head').offsetHeight + m.querySelector('.ex-meta').offsetHeight + 12;
+      var rows = [].slice.call(m.querySelectorAll('.ex-row')).map(function (r) { return r.offsetHeight; });
+      m.remove(); st.done = saved;
+      var out = [], cur = [], used = 0, avail = PAGE_H - fixed - headH;
+      rows.forEach(function (h, r) {
+        if (cur.length && used + h > avail) { out.push(cur); cur = []; used = 0; avail = PAGE_H - fixed; }
+        cur.push(r * 2); if (r * 2 + 1 < QS.length) cur.push(r * 2 + 1); used += h;
+      });
+      if (cur.length) out.push(cur);
+      return out.length ? out : [[]];
+    }
+
+    function counts(list) {
+      var done = 0, ok = 0, n = 0;
+      list.forEach(function (i) { var q = QS[i]; if (q.type === 'short' || !q.c) return; n++; if (!st.done[q.id]) return; done++; if (st.pick[q.id] === q.a) ok++; });
+      return { n: n, done: done, ok: ok };
+    }
+    function render() {
+      if (dead) return;
+      if (st.page >= pages.length) st.page = pages.length - 1;
+      var p = pages[st.page], checked = p.every(function (i) { return st.done[QS[i].id]; }), all = counts(QS.map(function (_, i) { return i; })), pc = counts(p);
+      var nav = '<button type="button" class="ex-pg" data-pg="' + (st.page - 1) + '"' + (st.page ? '' : ' disabled') + '>‹ 이전 쪽</button><span class="ex-pgs">' +
+        pages.map(function (pp, k) {
+          // 쪽이 많으면 처음·끝·지금 쪽 주변만 보이고 나머지는 … 로
+          var far = pages.length > 13 && k > 0 && k < pages.length - 1 && Math.abs(k - st.page) > 3;
+          if (far) return Math.abs(k - st.page) === 4 ? '<span class="ex-gap">…</span>' : '';
+          var c = pp.every(function (i) { return st.done[QS[i].id]; });
+          return '<button type="button" class="ex-pg n' + (k === st.page ? ' cur' : '') + (c ? ' done' : '') + '" data-pg="' + k + '" aria-label="' + (k + 1) + '쪽">' + (k + 1) + '</button>';
+        }).join('') + '</span><button type="button" class="ex-pg" data-pg="' + (st.page + 1) + '"' + (st.page < pages.length - 1 ? '' : ' disabled') + '>다음 쪽 ›</button>';
+      el.innerHTML = '<div class="ex-wrap">' +
+        '<div class="ex-tool">' + (o.tools || '') + '<b class="ex-tt">📝 시험지 모드</b><span class="ex-sum">' + esc(o.sub || '') + ' · 채점 ' + all.done + '/' + all.n + ' · 정답 ' + all.ok + '</span><span class="sp"></span>' +
+        '<button type="button" class="ex-reset">시험지 답 모두 지우기</button><button type="button" class="ex-exit">' + esc(o.exitLabel || '✎ 한 문제씩 풀기') + '</button></div>' +
+        '<div class="ex-scale"><article class="ex-page' + (checked ? ' checked' : '') + '">' +
+        '<div class="ex-top"><span>' + (st.page + 1) + '쪽 / ' + pages.length + ' · ' + (p.length ? (p[0] + 1) + '~' + (p[p.length - 1] + 1) + '번' : '') + '</span>' +
+        (checked ? '<span class="ex-pscore">이 쪽 정답 ' + pc.ok + ' / ' + pc.n + '</span><button type="button" class="ex-redo">이 쪽 다시 풀기</button>' : '<button type="button" class="ex-check">정답 확인</button>') + '</div>' +
+        (st.page === 0 ? headHtml() : '') +
+        '<div class="ex-rows">' + rowsHtml(p) + '</div><footer class="ex-foot">- ' + (st.page + 1) + ' -</footer></article></div>' +
+        '<nav class="ex-nav" aria-label="쪽 넘기기">' + nav + '</nav></div>';
+      fit();
+    }
+    function fit() {
+      var s = el.querySelector('.ex-scale'); if (!s) return;
+      var w = el.clientWidth - 32;
+      s.style.zoom = w > 0 && w < PAGE_W ? (w / PAGE_W).toFixed(3) : '';
+    }
+    function goPage(k) {
+      if (k < 0 || k >= pages.length || k === st.page) return;
+      st.page = k; save(); render();
+      var sc = scroller(); if (sc) sc.scrollTop = 0; window.scrollTo(0, 0);
+    }
+    function scroller() { var n = el; while (n && n !== document.body) { var oy = getComputedStyle(n).overflowY; if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight) return n; n = n.parentElement; } return null; }
+
+    function onClick(e) {
+      var t = e.target;
+      var c = t.closest('.ex-c');
+      if (c && !c.disabled) {   // 고르기 (같은 보기를 다시 누르면 취소) — 쪽 전체를 다시 그리지 않고 표시만 바꿈
+        var box = c.closest('.ex-q'), q = QS[+box.dataset.i], j = +c.dataset.j;
+        if (st.pick[q.id] === j) delete st.pick[q.id]; else st.pick[q.id] = j;
+        [].forEach.call(box.querySelectorAll('.ex-c'), function (b) { b.classList.toggle('sel', +b.dataset.j === st.pick[q.id]); });
+        save(); return;
+      }
+      if (t.closest('.ex-check')) {
+        var p = pages[st.page], left = p.filter(function (i) { var q = QS[i]; return q.c && q.type !== 'short' && st.pick[q.id] == null; }).length;
+        if (left && !confirm('이 쪽에 안 푼 문제가 ' + left + '개 있어요. 그래도 정답을 확인할까요?')) return;
+        p.forEach(function (i) { var q = QS[i]; st.done[q.id] = 1; if (o.onCommit) { if (q.type === 'short' || !q.c) o.onCommit(q, 'shown'); else if (st.pick[q.id] != null) o.onCommit(q, st.pick[q.id]); } });
+        save(); keepScroll(render); return;
+      }
+      if (t.closest('.ex-redo')) { pages[st.page].forEach(function (i) { var q = QS[i]; delete st.done[q.id]; delete st.pick[q.id]; }); save(); keepScroll(render); return; }
+      if (t.closest('.ex-reset')) { if (!confirm('시험지에 고른 답과 채점을 모두 지울까요? (한 문제씩 풀기 기록은 그대로예요)')) return; st = { pick: {}, done: {}, page: 0 }; save(); render(); return; }
+      if (t.closest('.ex-exit')) { if (o.onExit) o.onExit(); return; }
+      var pg = t.closest('.ex-pg'); if (pg && !pg.disabled) { goPage(+pg.dataset.pg); return; }
+      var im = t.closest('.ex-fig img'); if (im) { zoom(im.src, im.dataset.cap); }
+    }
+    function keepScroll(fn) { var sc = scroller(), y = sc ? sc.scrollTop : window.scrollY; fn(); if (sc) sc.scrollTop = y; else window.scrollTo(0, y); }
+    function onKey(e) {
+      if (dead || document.getElementById('kzoom') || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goPage(st.page - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); goPage(st.page + 1); }
+    }
+    el.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', fit);
+    pages = paginate(); render();
+    // 글꼴이 늦게 오면 높이가 달라지니 한 번 더 나눔
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (dead) return; pages = paginate(); render(); });
+    return {
+      fit: fit,
+      destroy: function () { dead = true; el.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', fit); el.innerHTML = ''; }
+    };
+  }
+
+  window.ExamPaper = { mount: mount, zoom: zoom };
+})();

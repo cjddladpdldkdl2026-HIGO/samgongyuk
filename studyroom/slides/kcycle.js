@@ -230,4 +230,4 @@
   render();
 })();
 // 그림 누르면 크게 (새 창)
-document.addEventListener('click', function (e) { var im = e.target.closest('.kfig img'); if (im) window.open(im.src, '_blank'); });
+document.addEventListener('click', function (e) { var im = e.target.closest('.kfig img'); if (!im) return; if (window.ExamPaper) window.ExamPaper.zoom(im.src, im.alt); else window.open(im.src, '_blank'); });

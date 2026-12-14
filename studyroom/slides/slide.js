@@ -43,6 +43,10 @@
     P.unit = S.unit; save();
     renderSteps(); renderSide();
     var main = $('#main');
+    if (EXI) { EXI.destroy(); EXI = null; }
+    if (S.step === 'exam' && !window.ExamPaper) S.step = 'quiz';
+    document.body.classList.toggle('exam', S.step === 'exam');
+    if (S.step === 'exam') { main.innerHTML = examHTML(); mountExam(); main.scrollTop = 0; window.scrollTo(0, 0); return; }
     var h = S.step === 'learn' ? learnHTML() : S.step === 'quiz' ? quizHTML() : tocHTML();
     main.innerHTML = '<div class="wrap fade">' + h + '</div>';
     main.scrollTop = 0; window.scrollTo(0, 0);
@@ -73,7 +77,33 @@
     $('#side').innerHTML = tabs +
       '<div class="unit"><span class="path">' + esc(u.chapter || '') + '</span><h2>' + esc(u.name) + '</h2><span class="meta">근육 ' + u.muscles.length + '개 · 이론 ' + seen + '/' + u.muscles.length + ' · 문제 ' + qsOf(u.id).length + '개</span></div>' +
       '<div class="sec"><h3>근육 목록 <span>중요도 · 이론 · 문제</span></h3><table class="stbl"><thead><tr><th>근육</th><th>중요</th><th>이론</th><th>문제</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="src">중요도 <span class="g S">S</span> <span class="g A">A</span> <span class="g B">B</span> 는 내 정리 프린트의 ☆·밑줄·형광펜 표시 개수 기준입니다.<br>문제는 프린트 내용으로 만든 자작 문제입니다 (기출 아님).</p>';
+      '<p class="src">중요도 <span class="g S">S</span> <span class="g A">A</span> <span class="g B">B</span> 는 내 정리 프린트의 ☆·밑줄·형광펜 표시 개수 기준입니다.<br>문제는 프린트 내용으로 만든 자작 문제입니다 (기출 아님).</p>' +
+      (window.ExamPaper && qsOf(u.id).length ? '<button class="btn exam-btn' + (S.step === 'exam' ? '' : ' pri') + '" data-exam>' + (S.step === 'exam' ? '✎ 한 문제씩 풀기로' : '📝 시험지 모드로 풀기') + '</button>' : '');
+  }
+
+  // ---------- 시험지 모드 (slides/exam.js) ----------
+  var EXI = null;
+  function examHTML() { return '<div id="exam"></div>'; }
+  function mountExam() {
+    var u = U(), qs = qsOf(u.id);
+    EXI = window.ExamPaper.mount($('#exam'), {
+      key: 'mypt.exam.fa.' + u.id,
+      title: '기능해부학 순환학습',
+      sub: u.name + ' · ' + qs.length + '문항',
+      brand: '비밀이에요 · 1교시 기능해부학',
+      questions: qs.map(function (q) {
+        var links = (q.m || []).map(function (mid) {
+          var idx = u.muscles.map(function (m) { return m.id; }).indexOf(mid);
+          return idx < 0 ? '' : '<button class="btn sm" data-learn="' + idx + '">↺ ' + esc(u.muscles[idx].nameKo) + ' 이론 보기</button>';
+        }).join('');
+        return {
+          id: q.id, q: q.q, c: q.c, a: q.a, type: q.type, ans: q.ans, src: q.src || '자작', tag: u.name,
+          exHtml: esc(q.ex || ''), extra: (q.check ? '<div class="check">⚠ 확인 필요: ' + esc(q.check) + '</div>' : '') + (links ? '<div>' + links + '</div>' : '')
+        };
+      }),
+      onCommit: function (q, pick) { P.ans[q.id] = pick; save(); renderSide(); },
+      onExit: function () { S.step = 'quiz'; S.qi = firstUnanswered(); render(); }
+    });
   }
 
   function tocHTML() {
@@ -207,7 +237,9 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button,tr[data-go]'); if (!t) return;
     var d = t.dataset;
-    if (d.unit) { S.unit = d.unit; S.step = 'toc'; S.idx = 0; S.qi = 0; closeSide(); }
+    if (t.hasAttribute('data-exam')) { S.step = S.step === 'exam' ? 'quiz' : 'exam'; if (S.step === 'quiz') S.qi = firstUnanswered(); closeSide(); }
+    else if (t.closest('#exam') && !t.hasAttribute('data-learn')) return;   // 시험지 안의 단추는 exam.js 가 처리
+    else if (d.unit) { S.unit = d.unit; S.step = S.step === 'exam' ? 'exam' : 'toc'; S.idx = 0; S.qi = 0; closeSide(); }
     else if (d.step) { S.step = d.step; if (d.step === 'quiz') S.qi = firstUnanswered(); }
     else if (d.learn != null) { S.step = 'learn'; S.idx = +d.learn; closeSide(); }
     else if (d.go != null) { S.step = 'learn'; S.idx = +d.go; closeSide(); }

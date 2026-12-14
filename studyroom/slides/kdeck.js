@@ -194,6 +194,7 @@
 
     QS.forEach(function (_, k) { paint(k); });
     layout(); show(cur);
+    if (QUIZ) applyExam();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitSlide(slides[cur]); });
   }
 
@@ -206,7 +207,40 @@
       '<div id="qnList">' + QS.map(function (_, k) { return '<button type="button" class="qn" data-k="' + k + '">' + (k + 1) + '</button>'; }).join('') + '<button type="button" class="qn res" data-k="res">결과</button></div></div>';
   }
   function sideHtml() {
-    return '<aside id="cside" aria-label="장 선택"><h3>뉴만 임상운동학</h3><div id="csList"></div></aside>';
+    return '<aside id="cside" aria-label="장 선택"><h3>뉴만 임상운동학</h3><div id="csList"></div>' +
+      '<div class="cs-foot"><button type="button" id="exToggle" class="cs-exam"></button></div></aside>';
+  }
+
+  // ---------- 시험지 모드 (slides/exam.js) ----------
+  var EXI = null;
+  function examOn() { return QUIZ && !!UI.exam && !!window.ExamPaper; }
+  function applyExam() {
+    if (EXI) { EXI.destroy(); EXI = null; }
+    var box = $('exam'); if (box) box.remove();
+    var on = examOn();
+    document.body.classList.toggle('exam', on);
+    var tg = $('exToggle'); if (tg) tg.textContent = on ? '✎ 한 문제씩 풀기로' : '📝 시험지 모드로 풀기';
+    if (on) {
+      box = document.createElement('div'); box.id = 'exam'; document.body.appendChild(box);
+      var fin = CID === 'final' || String(CID).indexOf('final-') === 0;
+      EXI = window.ExamPaper.mount(box, {
+        key: 'mypt.exam.kin.' + CID,
+        title: '임상운동학 ' + (fin ? '기말고사' : '문제풀이'),
+        sub: CNAME + ' · ' + QS.length + '문항',
+        brand: '비밀이에요 · 뉴만 Kinesiology 4판',
+        tools: '<button type="button" id="exCs" aria-label="장 목록 접기·펴기">☰ 장</button>',
+        questions: QS.map(function (q, k) {
+          return {
+            id: q.id, q: q.q, c: q.c, a: q.a, src: q.src || '', tag: q.hint || q.sec || '',
+            exHtml: hl(q.ex || ''), figs: relFigs(q),
+            extra: TP.length && !q.noTheory ? '<button type="button" class="kq-th" data-q="' + k + '">📖 관련 이론 보기</button>' : ''
+          };
+        }),
+        onCommit: function (q, pick) { ANS[q.id] = pick; saveJ(AKEY, ANS); paint(QS.map(function (x) { return x.id; }).indexOf(q.id)); },
+        onExit: function () { UI.exam = 0; saveJ(UIKEY, UI); applyExam(); }
+      });
+    }
+    layout();
   }
   function progressOf(id, n, qs) {
     var A = id === CID ? ANS : loadJ('mypt.kdeck.ans.' + id), done = 0, ok = 0;
@@ -241,9 +275,10 @@
     nav && nav.classList.toggle('closed', !UI.qn);
     document.body.classList.toggle('cs-off', !UI.cs);
     document.body.classList.toggle('qn-on', !!nav);
-    document.body.style.setProperty('--qn-h', nav ? nav.offsetHeight + 'px' : '0px');
+    document.body.style.setProperty('--qn-h', nav && !examOn() ? nav.offsetHeight + 'px' : '0px');
     document.body.style.setProperty('--cs-w', nav && UI.cs && !flow ? '210px' : '0px');
     scale(); if (slides) fitSlide(slides[cur]);
+    if (EXI) EXI.fit();
     updNav();
   }
 
@@ -337,16 +372,20 @@
     if (e.target.closest('.kq-reset')) { ANS = {}; saveJ(AKEY, ANS); QS.forEach(function (_, k) { paint(k); }); show(qStart); return; }
     var qn = e.target.closest('.qn'); if (qn) { show(qn.dataset.k === 'res' ? slides.length - 1 : qStart + (+qn.dataset.k)); return; }
     if (e.target.closest('#qnToggle')) { UI.qn = UI.qn ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
-    if (e.target.closest('#csToggle')) { UI.cs = UI.cs ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
+    if (e.target.closest('#exToggle')) { UI.exam = UI.exam ? 0 : 1; saveJ(UIKEY, UI); applyExam(); return; }
+    if (e.target.closest('#csToggle') || e.target.closest('#exCs')) { UI.cs = UI.cs ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
     var ci = e.target.closest('.cs-item');
     if (ci) { if (ci.dataset.id !== CID) { load(ci.dataset.id); } if (window.innerWidth < 760 && UI.cs) { UI.cs = 0; saveJ(UIKEY, UI); layout(); } return; }
-    var im = e.target.closest('.kfig img'); if (im) window.open(im.src, '_blank');
+    var im = e.target.closest('.kfig img');
+    if (im) { if (window.ExamPaper) window.ExamPaper.zoom(im.src, im.alt); else window.open(im.src, '_blank'); }
   });
   // 그림이 늦게 뜨면 높이가 바뀌니 다시 맞춤
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG' && slides) fitSlide(slides[cur]); }, true);
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var k = e.key;
+    if (document.getElementById('kzoom')) return;   // 그림 크게 보기 중 (✕·Esc 로 닫힘)
+    if (examOn()) { if (k === 'Escape') $('th').hidden = true; return; }   // 시험지 모드: 쪽 넘기기는 exam.js 가
     if (cur >= qStart && cur < slides.length - 1 && /^[1-5]$/.test(k)) { var b = slides[cur].querySelector('.kq-c[data-j="' + (+k - 1) + '"]'); if (b) b.click(); return; }
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); show(cur + 1); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); show(cur - 1); }

@@ -215,3 +215,8 @@ mark.hl{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;
 .kfig img{display:block;width:100%;height:auto;cursor:zoom-in}
 .kfig figcaption{font-size:12.5px;color:#64748b;margin-top:4px;line-height:1.4}
 .kfig-note{display:block;color:#c2410c;font-weight:700;margin-top:3px}
+
+/* 시험지 모드 전환 단추 (사이드바 맨 아래) · 시험지 화면 */
+.side .exam-btn{width:100%;justify-content:center;padding:11px 12px;font-size:14.5px}
+body.exam #main{padding:0}
+body.exam .ex-tool{position:static}

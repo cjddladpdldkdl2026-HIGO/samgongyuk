@@ -236,3 +236,13 @@ body.cs-off #cside{display:none}
 body.flow #cside{bottom:58px;z-index:7;box-shadow:8px 0 30px rgba(0,0,0,.15)}
 body.flow #qnav .qh .cl{display:none}
 body.flow #qnav .qh .t{font-size:13.5px}
+
+/* ---------- 시험지 모드 (exam.js) · 장 사이드바 아래 전환 단추 ---------- */
+.cs-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.cs-exam{display:block;width:100%;border:1.5px solid var(--gold);background:var(--gold);color:#fff;border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:700}
+.cs-exam:hover{filter:brightness(1.08)}
+body.exam .cs-exam{background:#fff;color:var(--gold)}
+body.exam #stage,body.exam #qnav,body.exam #bar{display:none}
+body.exam #cside{top:0;bottom:0}
+#exam{position:fixed;top:0;bottom:0;right:0;left:var(--cs-w,0px);overflow-y:auto;z-index:4;background:#e9ebe6}
+#exam .ex-tool #exCs{font-weight:700}

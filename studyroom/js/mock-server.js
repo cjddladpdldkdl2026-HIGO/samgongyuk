@@ -83,6 +83,7 @@
         '<link rel="stylesheet" href="' + abs(f.css) + '"></head><body>' +
         f.data.map(function (d) { return '<script src="' + abs(d) + '"></scr' + 'ipt>'; }).join('') +
         '<script>window.KIN_CH=' + JSON.stringify(f.ch) + ';window.KIN_QUIZ=' + (f.quiz ? 'true' : 'false') + ';</scr' + 'ipt>' +
+        '<script src="' + abs('slides/exam.js') + '"></scr' + 'ipt>' +
         '<script src="' + abs(f.js) + '"></scr' + 'ipt></body></html>';
     }
     if (f.kind === 'deck') {
@@ -102,6 +103,7 @@
       '<button class="sidebtn" id="sideBtn" aria-expanded="false" aria-controls="side">' + (f.side || '근육 목록·진도') + '</button></header>' +
       '<div class="shell"><aside class="side" id="side"></aside><main id="main" tabindex="-1"></main></div>' +
       f.data.map(function (d) { return '<script src="' + abs(d) + '"></scr' + 'ipt>'; }).join('') +
+      '<script src="' + abs('slides/exam.js') + '"></scr' + 'ipt>' +
       '<script src="' + abs(f.js) + '"></scr' + 'ipt></body></html>';
   }
 
