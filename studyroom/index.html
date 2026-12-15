@@ -4608,7 +4608,7 @@ async function renderStudySlidePage(mainEl, node) {
     if (node.path.length > 0) mainEl.appendChild(el('div', 'pt-study-breadcrumb', escapeHtml(node.path.join(' > '))));
 
     // 문제풀이·순환학습·기말고사(시험지 포함)는 머리말을 한 줄로 줄이고, 화면 높이를 꽉 채워 문제 자리를 넓힘
-    const compact = /^(kinq-|kin-cycle$|muscle-units$)/.test(subject);
+    const compact = /^(kinq-|faq-|kin-cycle$|muscle-units$)/.test(subject);
     const head = el('div', 'pt-slide-head' + (compact ? ' pt-slide-compact' : ''));
     head.appendChild(el('div', 'pt-app-page-title', `${escapeHtml(node.label)} <span class="pt-slide-subject">${escapeHtml(node.slideSubjectName || subject)}</span>`));
     const tools = el('div', 'pt-slide-tools');

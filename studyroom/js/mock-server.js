@@ -13,11 +13,13 @@
     examDate: '2026-12-13',
     notice: '',
     // 교시 > 과목 (사이드바 "과목별 공부하기")
-    sessions: [{ session: '1교시', subjects: ['기능해부학 슬라이드', '기능해부학 순환학습'] }, { session: '2교시', subjects: ['임상운동학 기말고사', '임상운동학 슬라이드', '임상운동학 순환학습', '임상운동학 문제풀이'] }],
+    sessions: [{ session: '1교시', subjects: ['기능해부학 기말고사', '기능해부학 슬라이드', '기능해부학 순환학습'] }, { session: '2교시', subjects: ['임상운동학 기말고사', '임상운동학 슬라이드', '임상운동학 순환학습', '임상운동학 문제풀이'] }],
     // 과목 안의 슬라이드. key 로 아래 SLIDE_FILES 를 찾는다 (단원 슬라이드는 아래에서 단원마다 자동으로 붙음)
     slides: [{ subject: '기능해부학 순환학습', key: 'muscle-units', title: '🔁 기능해부학 순환학습', tool: 1, desc: '단원 목차 → 이론 → 문제풀이, 틀리면 이론으로' }]
   };
   var SLIDE_FILES = {
+    // 기능해부학 기말고사: 순환학습과 같은 문제를 임상운동학 기말고사 화면(kdeck)으로 (data/fa-final.js 가 모양을 바꿔 줌)
+    'faq-final': { kind: 'kdeck', ch: 'final', quiz: true, title: '기능해부학 기말고사', data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js', 'data/questions-prof.js', 'data/terms-en.js', 'data/fa-final.js'], css: 'slides/deck.css', js: 'slides/kdeck.js' },
     'muscle-units': { title: '기능해부학 단원별 학습', brand: '내 공부방 · 1교시 기능해부학', data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js', 'data/questions-prof.js', 'data/terms-en.js'], css: 'slides/slide.css', js: 'slides/slide.js' }
   };
 
@@ -28,6 +30,11 @@
     questions: []
   };
   D.questions = (D0.questions || []).filter(function (q) { return D.muscleUnits.some(function (u) { return u.id === q.unit; }); });
+  // 기능해부학 기말고사 입구 (단원·근육별·무작위 20문제는 그 화면 사이드바에서)
+  (function () {
+    var n = D.questions.filter(function (q) { return q.c && q.a != null && q.type !== 'short'; }).length;
+    if (n) CONFIG.slides.push({ subject: '기능해부학 기말고사', key: 'faq-final', title: '🎯 기능해부학 기말고사 — ' + D.muscleUnits.length + '단원 ' + n + '문제', tool: 0, desc: '단원별·근육별·무작위 20문제 · 시험지 모드' });
+  })();
 
   // 교과서식 단원 슬라이드 (에크만 장 슬라이드 같은 것): 보이는 단원마다 1개씩 "근육 슬라이드" 아래에 붙임
   D.muscleUnits.forEach(function (u, i) {
