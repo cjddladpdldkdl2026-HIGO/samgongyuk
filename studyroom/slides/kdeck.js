@@ -279,7 +279,7 @@
         questions: QS.map(function (q, k) {
           return {
             id: q.id, q: q.q, c: q.c, a: q.a, src: q.src || '', tag: q.hint || q.sec || '',
-            exHtml: hl(q.ex || ''), figs: relFigs(q),
+            exHtml: hl(q.ex || '') + (window.WHY_HTML ? WHY_HTML(q) : ''), figs: relFigs(q),
             extra: TP.length && !q.noTheory ? '<button type="button" class="kq-th" data-q="' + k + '">📖 관련 이론 보기</button>' : ''
           };
         }),
@@ -369,7 +369,7 @@
     });
     if (pick == null) { ex.hidden = true; ex.innerHTML = ''; side.hidden = true; side.innerHTML = ''; main.classList.remove('has-fig'); updNav(); updSide(); return; }
     ex.hidden = false;
-    ex.innerHTML = '<b class="' + (pick === q.a ? 'r' : 'w') + '">' + (pick === q.a ? '⭕ 정답!' : '❌ 오답 — 정답은 ' + NUMS[q.a]) + '</b> ' + hl(q.ex || '') +
+    ex.innerHTML = '<b class="' + (pick === q.a ? 'r' : 'w') + '">' + (pick === q.a ? '⭕ 정답!' : '❌ 오답 — 정답은 ' + NUMS[q.a]) + '</b> ' + hl(q.ex || '') + (window.WHY_HTML ? WHY_HTML(q, pick) : '') +
       ' <button type="button" class="kq-re" data-q="' + k + '">다시 풀기</button>' +
       (TP.length && !q.noTheory ? ' <button type="button" class="kq-th' + (pick === q.a ? '' : ' hot') + '" data-q="' + k + '">📖 관련 이론 다시 보기</button>' : '');
     var fl = relFigs(q);

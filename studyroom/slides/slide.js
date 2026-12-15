@@ -99,7 +99,7 @@
         }).join('');
         return {
           id: q.id, q: q.q, c: q.c, a: q.a, type: q.type, ans: q.ans, src: q.src || '자작', tag: u.name,
-          exHtml: esc(q.ex || ''), extra: (q.check ? '<div class="check">⚠ 확인 필요: ' + esc(q.check) + '</div>' : '') + (links ? '<div>' + links + '</div>' : '')
+          exHtml: esc(q.ex || '') + (window.WHY_HTML ? WHY_HTML(q) : ''), extra: (q.check ? '<div class="check">⚠ 확인 필요: ' + esc(q.check) + '</div>' : '') + (links ? '<div>' + links + '</div>' : '')
         };
       }),
       onCommit: function (q, pick) { P.ans[q.id] = pick; save(); renderSide(); },
@@ -215,7 +215,7 @@
         if (idx < 0) return '';
         return '<button class="btn sm" data-learn="' + idx + '">↺ ' + esc(u.muscles[idx].nameKo) + ' 이론 보기</button>';
       }).join('');
-      fb = '<div class="fb ' + (right ? 'ok' : 'no') + '"><h3>' + (right ? '정답입니다' : '오답 · 정답은 ' + NUMS[q.a]) + '</h3><p>' + esc(q.ex || '') + '</p><div class="row">' + links + '</div></div>' + chk +
+      fb = '<div class="fb ' + (right ? 'ok' : 'no') + '"><h3>' + (right ? '정답입니다' : '오답 · 정답은 ' + NUMS[q.a]) + '</h3><p>' + esc(q.ex || '') + '</p>' + (window.WHY_HTML ? WHY_HTML(q, a) : '') + '<div class="row">' + links + '</div></div>' + chk +
         '<div class="row"><button class="btn" data-retry="' + q.id + '">다시 풀기</button>' + '<button class="btn pri" data-qnext>' + (S.qi < qs.length - 1 ? '다음 문제 ›' : '결과 보기 ›') + '</button></div>';
     }
     return '<div class="crumb"><button data-step="toc">단원 목차</button> › ' + esc(u.name) + ' › 문제풀이</div>' +

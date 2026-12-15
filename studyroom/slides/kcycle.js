@@ -166,7 +166,7 @@
     var fb = '';
     if (answered) {
       var right = a === q.a, t = (c.slides || [])[q._t];
-      fb = '<div class="fb ' + (right ? 'ok' : 'no') + '"><h3>' + (right ? '정답입니다' : '오답 · 정답은 ' + NUMS[q.a]) + '</h3><p>' + hl(q.ex || '') + '</p>' +
+      fb = '<div class="fb ' + (right ? 'ok' : 'no') + '"><h3>' + (right ? '정답입니다' : '오답 · 정답은 ' + NUMS[q.a]) + '</h3><p>' + hl(q.ex || '') + '</p>' + (window.WHY_HTML ? WHY_HTML(q, a) : '') +
         (t ? '<div class="row"><button class="btn sm' + (right ? '' : ' pri') + '" data-learn="' + q._t + '">↺ 이론 보기: ' + esc(t.t) + '</button></div>' : '') + '</div>' +
         '<div class="row"><button class="btn" data-retry="' + q.id + '">다시 풀기</button><button class="btn pri" data-qnext>' + (S.qi < qs.length - 1 ? '다음 문제 ›' : '결과 보기 ›') + '</button></div>';
     }
