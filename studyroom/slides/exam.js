@@ -130,12 +130,13 @@
     }
     function railHtml(p, checked, pc) {
       return '<aside class="ex-rail" aria-label="정답 확인">' +
-        (checked ? '<div class="ex-rscore">이 쪽 정답<b>' + pc.ok + ' / ' + pc.n + '</b></div><button type="button" class="ex-redo">↺ 이 쪽 다시 풀기</button>'
-          : '<button type="button" class="ex-check">정답 확인</button>') +
+        // 안 푼 문제는 그대로 두고 푼 것만 채점 → 남은 문제가 있으면 정답 확인 단추가 계속 있음
+        (checked ? '' : '<button type="button" class="ex-check">정답 확인</button>') +
+        (pc.done ? '<div class="ex-rscore">이 쪽 정답<b>' + pc.ok + ' / ' + pc.done + '</b></div><button type="button" class="ex-redo">↺ 이 쪽 다시 풀기</button>' : '') +
         '<div class="ex-bars">' + p.map(function (i) {
           return '<button type="button" class="ex-bar' + barCls(i) + '" data-i="' + i + '" aria-label="' + (i + 1) + '번으로"><b>' + (i + 1) + '</b><i></i></button>';
         }).join('') + '</div>' +
-        '<div class="ex-legend"><span><i class="ok"></i>' + (checked ? '맞음' : '푼 문제') + '</span>' + (checked ? '<span><i class="no"></i>틀림</span>' : '') + '<span><i></i>안 푼 문제</span></div>' +
+        '<div class="ex-legend"><span><i class="ok"></i>' + (pc.done ? '푼 문제·맞음' : '푼 문제') + '</span>' + (pc.done ? '<span><i class="no"></i>틀림</span>' : '') + '<span><i></i>안 푼 문제</span></div>' +
         '</aside>';
     }
     function render() {
@@ -154,7 +155,7 @@
         '<button type="button" class="ex-pg" data-pg="' + (st.page + 1) + '"' + (res ? ' disabled' : '') + '>' + (st.page === last - 1 ? '결과 보기 ›' : '다음 쪽 ›') + '</button>';
       var body = res ? resultHtml() :
         '<div class="ex-top"><span>' + (st.page + 1) + '쪽 / ' + pages.length + ' · ' + (p.length ? (p[0] + 1) + '~' + (p[p.length - 1] + 1) + '번' : '') + '</span>' +
-        (checked ? '<span class="ex-pscore">이 쪽 정답 ' + pc.ok + ' / ' + pc.n + '</span>' : '') + '</div>' +
+        (pc.done ? '<span class="ex-pscore">이 쪽 정답 ' + pc.ok + ' / ' + pc.done + '</span>' : '') + '</div>' +
         (st.page === 0 ? headHtml() : '') +
         '<div class="ex-rows">' + rowsHtml(p) + '</div><footer class="ex-foot">- ' + (st.page + 1) + ' -</footer>';
       el.innerHTML = '<div class="ex-wrap">' +
@@ -189,9 +190,14 @@
         save(); return;
       }
       if (t.closest('.ex-check')) {
-        var p = pages[st.page], left = p.filter(function (i) { var q = QS[i]; return q.c && q.type !== 'short' && st.pick[q.id] == null; }).length;
-        if (left && !confirm('이 쪽에 안 푼 문제가 ' + left + '개 있어요. 그래도 정답을 확인할까요?')) return;
-        p.forEach(function (i) { var q = QS[i]; st.done[q.id] = 1; if (o.onCommit) { if (q.type === 'short' || !q.c) o.onCommit(q, 'shown'); else if (st.pick[q.id] != null) o.onCommit(q, st.pick[q.id]); } });
+        // 고른 문제만 채점 (안 푼 문제는 묻지 않고 그대로 둠 — 옆 막대에 흰색으로 보임)
+        var p = pages[st.page];
+        p.forEach(function (i) {
+          var q = QS[i], sh = q.type === 'short' || !q.c;
+          if (st.done[q.id] || (!sh && st.pick[q.id] == null)) return;
+          st.done[q.id] = 1;
+          if (o.onCommit) o.onCommit(q, sh ? 'shown' : st.pick[q.id]);
+        });
         save(); keepScroll(render); return;
       }
       if (t.closest('.ex-redo')) { pages[st.page].forEach(function (i) { var q = QS[i]; delete st.done[q.id]; delete st.pick[q.id]; }); save(); keepScroll(render); return; }
