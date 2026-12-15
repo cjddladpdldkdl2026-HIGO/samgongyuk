@@ -168,20 +168,23 @@ body.flow h2.kq-q{font-size:20px}body.flow .kq-c{font-size:16px;padding:10px 12p
 /* 관련 이론 다시 보기 창 (kdeck.js) */
 .kq-th{font:inherit;font-size:22px;margin-left:10px;padding:4px 14px;border-radius:8px;border:1px solid var(--gold);background:#fff;color:var(--gold);cursor:pointer;font-weight:700}
 .kq-th.hot{background:var(--gold);color:#fff}
-#th{position:fixed;inset:0;z-index:9;background:rgba(22,32,42,.35);display:flex;justify-content:flex-end}
+/* 관련 이론 팝업: 슬라이드(1920×1080)를 화면 가운데에 줄여 띄움 · 오른쪽 위 ✕ / Esc / 바깥 누르면 닫힘 · ← → 로 앞뒤 주제 */
+#th{position:fixed;inset:0;z-index:20;background:rgba(10,16,22,.62);display:flex;align-items:center;justify-content:center}
 #th[hidden]{display:none}
-#th .sheet{width:min(1000px,100%);height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
-#th header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
-#th header h2{margin:0;font-size:17px;flex:1;line-height:1.4}
-#th header button,.th-foot button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer}
-#thBody{flex:1;overflow:auto}
-#th .slide.th{position:relative;display:flex;inset:auto;padding:20px 24px 16px;font-size:17px;line-height:1.65;overflow:visible}
-#th .slide.th h2{font-size:24px;margin-bottom:14px}
-#th .slide.th .body{display:flex;flex-direction:column;gap:16px;zoom:1!important}
-#th .eb{font-size:13px}
-#th .note{font-size:15.5px;padding:10px 14px}#th .note::before{font-size:12.5px}
-#th .card{font-size:15.5px}#th .card h4{font-size:16px}#th table.tb{font-size:15px}
-.th-foot{display:flex;gap:10px;justify-content:center;padding:10px 0 28px}
+#th .sheet{position:relative;background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden}
+#th header{position:absolute;top:0;right:0;z-index:2;padding:10px}
+#th header h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#th #thClose{width:44px;height:44px;border-radius:50%;border:0;background:rgba(22,32,42,.82);color:#fff;font-size:22px;line-height:44px;padding:0;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#th #thClose:hover{background:#16202a}
+#thBody{flex:none;overflow:hidden;position:relative}
+#th .th-deck{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper)}
+#th .th-deck .slide{position:absolute;inset:0;display:flex;padding:56px 96px 52px;font-size:30px;line-height:1.55;overflow:hidden}
+#th .th-deck .slide h2{font-size:54px;margin:0 0 26px}
+#th .th-deck .eb{font-size:22px;gap:18px;margin-bottom:10px}
+#th .th-deck .slide .body,#th .th-deck .cards,#th .th-deck table.tb{zoom:1}
+#th .th-foot{display:flex;gap:10px;justify-content:center;align-items:center;padding:8px 0;border-top:1px solid var(--line);background:#fafbfa}
+#th .th-foot button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;font-size:14px;cursor:pointer}
+#th .th-foot button:hover{border-color:var(--gold)}
 #thBack{background:var(--gold)!important;color:#fff;border-color:var(--gold)!important;font-weight:700}
 body.flow .kq-th{font-size:14px}
 /* 교과서 그림 (임상운동학) */
@@ -189,7 +192,6 @@ body.flow .kq-th{font-size:14px}
 .kfig{margin:0;flex:1 1 380px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
 .kfig img{display:block;max-width:100%;max-height:430px;margin:0 auto;object-fit:contain}
 .kfig figcaption{font-size:20px;color:var(--ink2);margin-top:6px;line-height:1.4}.kfig figcaption span{color:var(--mute)}
-#th .kfig img{max-height:none}#th .kfig figcaption{font-size:13px}
 body.flow .kfig img{max-height:none}body.flow .kfig figcaption{font-size:13px}
 .kfig-note{display:block;color:#c2410c;font-weight:700;margin-top:4px}
 
@@ -284,7 +286,7 @@ body.exam #cside{top:0;bottom:0}
 body.qflow #stage{display:block;overflow-y:auto}
 body.qflow #deck{width:auto;max-width:1060px;height:auto;min-height:100%;margin:0 auto;transform:none!important;box-shadow:0 0 0 1px var(--line)}
 body.qflow .slide{position:relative;inset:auto;padding:26px 40px 40px;font-size:18px;line-height:1.6;overflow:visible}
-body.qflow .slide .body,body.qflow .kq-main{zoom:1!important}
+body.qflow #deck .slide .body,body.qflow .kq-main{zoom:1!important}
 body.qflow .eb{font-size:13.5px;gap:12px;margin-bottom:8px}
 body.qflow .slide h2{font-size:26px;margin-bottom:18px}
 body.qflow h2.kq-q{font-size:23px;line-height:1.5;margin-bottom:18px}

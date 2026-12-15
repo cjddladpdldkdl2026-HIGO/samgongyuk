@@ -128,7 +128,7 @@
   }
 
   function load(cid) {
-    CID = cid; C = findC(cid);
+    CID = cid; C = findC(cid); thCur = -1;
     if (!C) { document.body.textContent = '장을 찾지 못했어요: ' + cid; return; }
     QS = C.questions || [];
     CH = C.kicker || 'CHAPTER ' + C.no;
@@ -213,7 +213,7 @@
       '<button type="button" id="bNext" aria-label="다음 슬라이드"><span class="lbl">다음</span> ›</button><span class="sep"></span>' +
       '<button type="button" id="bQuiz" aria-label="문제로 바로 가기">✎ <span class="lbl">문제</span></button>' +
       '<button type="button" id="bFs" aria-label="전체화면 (F)">⛶ <span class="lbl">전체화면</span> <span class="k">F</span></button></div>' +
-      '<div id="th" hidden><div class="sheet" role="dialog" aria-label="관련 이론"><header><h2 id="thTitle"></h2><button type="button" id="thClose">닫기 ✕</button></header><div id="thBody"></div></div></div>' +
+      '<div id="th" hidden><div class="sheet" role="dialog" aria-label="관련 이론"><header><h2 id="thTitle"></h2><button type="button" id="thClose" aria-label="닫기" title="닫기 (Esc)">✕</button></header><div id="thBody"></div></div></div>' +
       '<div id="toc" hidden><div class="sheet" role="dialog" aria-label="목차"><header><h2>' + esc(CNAME) + '</h2><button type="button" id="tocClose">닫기 ✕</button></header><nav class="list" id="tocList"></nav></div></div>';
 
     slides = [].slice.call(document.querySelectorAll('.slide'));
@@ -387,15 +387,39 @@
   }
 
   // 관련 이론 창 (문제 화면 위에 띄움 → 닫으면 같은 문제로 돌아옴)
+  // 슬라이드 그대로(1920×1080) 팝업으로 띄움 — 화면에 맞춰 줄이고, 글이 넘치면 슬라이드처럼 조금 줄여 맞춤
+  var thCur = -1;
   function openTheory(i) {
     var t = TP[i]; if (!t) return;
+    thCur = i;
     $('thTitle').textContent = '📖 ' + t.t + (t.pg ? ' (' + t.pg + ')' : '');
-    $('thBody').innerHTML = '<section class="slide on th">' + t.html + '</section>' +
-      '<div class="th-foot">' + (i > 0 ? '<button type="button" class="th-nav" data-i="' + (i - 1) + '">‹ 앞 주제</button>' : '') +
+    $('thBody').innerHTML = '<div class="th-deck"><section class="slide on th">' + t.html + '</section></div>';
+    var foot = $('th').querySelector('.th-foot');
+    if (!foot) { foot = document.createElement('div'); foot.className = 'th-foot'; $('th').querySelector('.sheet').appendChild(foot); }
+    foot.innerHTML = '<button type="button" class="th-nav" data-i="' + (i - 1) + '"' + (i > 0 ? '' : ' disabled') + '>‹ 앞 주제</button>' +
       '<button type="button" id="thBack">✎ 문제로 돌아가기</button>' +
-      (i < TP.length - 1 ? '<button type="button" class="th-nav" data-i="' + (i + 1) + '">뒤 주제 ›</button>' : '') + '</div>';
-    $('th').hidden = false; $('thBody').scrollTop = 0;
-    $('thBack').onclick = function () { $('th').hidden = true; };
+      '<button type="button" class="th-nav" data-i="' + (i + 1) + '"' + (i < TP.length - 1 ? '' : ' disabled') + '>뒤 주제 ›</button>';
+    $('th').hidden = false;
+    $('thBack').onclick = closeTheory;
+    fitTheory();
+    var sl = $('thBody').querySelector('.slide');
+    [].forEach.call(sl.querySelectorAll('img'), function (im) { if (!im.complete) im.addEventListener('load', fitTheory); });
+    $('thClose').focus();
+  }
+  function closeTheory() { var th = $('th'); if (th) th.hidden = true; thCur = -1; }
+  function fitTheory() {
+    var th = $('th'); if (!th || th.hidden) return;
+    var foot = th.querySelector('.th-foot'), fh = foot ? foot.offsetHeight : 0;
+    var s = Math.min(window.innerWidth * 0.94 / 1920, (window.innerHeight * 0.94 - fh) / 1080);
+    var body = $('thBody'), deck = body.querySelector('.th-deck'); if (!deck) return;
+    body.style.width = Math.round(1920 * s) + 'px'; body.style.height = Math.round(1080 * s) + 'px';
+    deck.style.transform = 'scale(' + s + ')';
+    var sl = deck.querySelector('.slide'), parts = [].slice.call(sl.querySelectorAll(FIT)), z = 1, guard = 0;
+    parts.forEach(function (p) { p.style.zoom = ''; });
+    while (sl.scrollHeight > sl.clientHeight + 2 && z > 0.5 && guard++ < 24) {
+      z -= 0.05;
+      parts.forEach(function (p) { if (!p.parentElement.closest(FIT)) p.style.zoom = z; });
+    }
   }
 
   function isFlow() { return window.innerWidth < 760; }
@@ -445,8 +469,8 @@
     if (b) { var k = +b.parentElement.dataset.q, q = QS[k]; if (ANS[q.id] == null) { ANS[q.id] = +b.dataset.j; saveJ(AKEY, ANS); paint(k); } return; }
     var r = e.target.closest('.kq-re'); if (r) { delete ANS[QS[+r.dataset.q].id]; saveJ(AKEY, ANS); paint(+r.dataset.q); fitSlide(slides[cur]); return; }
     var th = e.target.closest('.kq-th'); if (th) { openTheory(topicOf(QS[+th.dataset.q])); return; }
-    if (e.target.closest('#thClose') || e.target.id === 'th') { $('th').hidden = true; return; }
-    var tn = e.target.closest('.th-nav'); if (tn) { openTheory(+tn.dataset.i); return; }
+    if (e.target.closest('#thClose') || e.target.id === 'th') { closeTheory(); return; }
+    var tn = e.target.closest('.th-nav'); if (tn && !tn.disabled) { openTheory(+tn.dataset.i); return; }
     var g = e.target.closest('.kq-go'); if (g) { e.preventDefault(); show(+g.dataset.i); return; }
     if (e.target.closest('.kq-reset')) { ANS = {}; saveJ(AKEY, ANS); QS.forEach(function (_, k) { paint(k); }); show(qStart); return; }
     var qn = e.target.closest('.qn'); if (qn) { show(qn.dataset.k === 'res' ? slides.length - 1 : qStart + (+qn.dataset.k)); return; }
@@ -469,7 +493,14 @@
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var k = e.key;
     if (document.getElementById('kzoom')) return;   // 그림 크게 보기 중 (✕·Esc 로 닫힘)
-    if (examOn()) { if (k === 'Escape') $('th').hidden = true; return; }   // 시험지 모드: 쪽 넘기기는 exam.js 가
+    if (thCur >= 0) {   // 관련 이론 팝업: Esc 닫기 · ← → 앞뒤 주제
+      if (k === 'Escape') closeTheory();
+      else if (k === 'ArrowLeft' && thCur > 0) openTheory(thCur - 1);
+      else if (k === 'ArrowRight' && thCur < TP.length - 1) openTheory(thCur + 1);
+      else return;
+      e.preventDefault(); e.stopImmediatePropagation(); return;
+    }
+    if (examOn()) return;   // 시험지 모드: 쪽 넘기기는 exam.js 가
     if (cur >= qStart && cur < slides.length - 1 && /^[1-5]$/.test(k)) { var b = slides[cur].querySelector('.kq-c[data-j="' + (+k - 1) + '"]'); if (b) b.click(); return; }
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); show(cur + 1); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); show(cur - 1); }
@@ -477,7 +508,7 @@
     else if (k === 'End') show(slides.length - 1);
     else if (k === 'm' || k === 'M') toc($('toc').hidden);
     else if (k === 'f' || k === 'F') fs();
-    else if (k === 'Escape') { toc(false); $('th').hidden = true; }
+    else if (k === 'Escape') { toc(false); closeTheory(); }
   });
   var sx = null;
   document.addEventListener('touchstart', function (e) { sx = e.target.closest && e.target.closest('#stage') ? e.touches[0].clientX : null; }, { passive: true });
@@ -485,7 +516,7 @@
     if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; sx = null;
     if (Math.abs(dx) > 60) show(cur + (dx < 0 ? 1 : -1));
   }, { passive: true });
-  window.addEventListener('resize', function () { layout(); });
+  window.addEventListener('resize', function () { layout(); fitTheory(); });
 
   load(window.KIN_CH || (CHS[0] && CHS[0].id));
 })();
