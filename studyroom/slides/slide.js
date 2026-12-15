@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var D = window.PT_DATA || {};
+  var FAB = /\/slides\/[^/]*$/.test(location.pathname) ? '../' : '';  // 슬라이드 폴더에서 바로 열 때 그림 주소 보정
   var UNITS = (D.muscleUnits || []).filter(function (u) { return !u.hidden; }); // hidden: true 인 단원은 숨김
   var QS = (D.questions || []).filter(function (q) { return UNITS.some(function (u) { return u.id === q.unit; }); });
   var KEY = 'mypt.slide.v1';
@@ -146,6 +147,8 @@
       var v = i === 2 ? r[1] : (r[1] ? hl(r[1]) : '<span class="muted">-</span>');
       return '<tr><th>' + r[0] + '</th><td>' + v + '</td></tr>';
     }).join('') + '</tbody></table>';
+    var figs = (window.FA_FIGS || {})[m.id] || [];
+    if (figs.length) body += '<div class="fafigs">' + figs.map(function (x) { return '<figure class="fafig"><img src="' + FAB + esc(x.src) + '" alt="' + esc(x.cap) + '" loading="lazy"><figcaption>' + esc(x.cap) + ' <span>(교과서 ' + x.p + '쪽)</span></figcaption></figure>'; }).join('') + '</div>';
     if (m.features && m.features.length) {
       body += '<div class="sl">' + (m.featuresStar ? '<span class="star">☆</span>' : '') + '특징</div><ul class="pts">' + m.features.map(function (f) { return '<li>' + hl(f) + '</li>'; }).join('') + '</ul>';
     }

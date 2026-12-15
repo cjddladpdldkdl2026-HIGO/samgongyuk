@@ -221,3 +221,8 @@ mark.hl{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;
 body.exam #main{padding:0}
 body.exam .ex-tool{position:static}
 body.exam .ex-rail{top:80px}   /* 위 머리말(단계 줄) 밑에서 따라오게 */
+/* 기능해부학 교과서 그림 (data/fa-figs.js) */
+.fafigs{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 4px}
+.fafig{margin:0;flex:1 1 220px;max-width:360px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.fafig img{display:block;width:100%;max-height:340px;object-fit:contain}
+.fafig figcaption{font-size:13px;color:var(--body);margin-top:6px;line-height:1.4}.fafig figcaption span{color:var(--muted)}

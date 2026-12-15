@@ -14,7 +14,7 @@
     var cards = [['이는곳', m.origin], ['닿는곳', m.insertion], ['작용', m.action], ['신경', m.nerve]]
       .filter(function (c) { return L(c[1]).length; })
       .map(function (c) { return { h: c[0], items: L(c[1]) }; });
-    return { sec: u.name, t: m.nameKo + (m.nameEn ? ' (' + m.nameEn + ')' : ''), cards: cards, items: L(m.features), prof: L(m.prof), tip: L(m.memo).join(' · ') || '', _mid: m.id };
+    return { sec: u.name, t: m.nameKo + (m.nameEn ? ' (' + m.nameEn + ')' : ''), cards: cards, items: L(m.features), prof: L(m.prof), tip: L(m.memo).join(' · ') || '', _mid: m.id, _fig: ['fa', m.id] };
   }
   function muscleName(u, mid) { var m = u.muscles.filter(function (x) { return x.id === mid; })[0]; return m ? m.nameKo : ''; }
 

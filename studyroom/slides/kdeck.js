@@ -100,7 +100,7 @@
       seen[x.src] = { f: x, sc: sc }; pool.push(seen[x.src]);
     }
     var t = TP[topicOf(q)];
-    if (t) figRef(t.fig).forEach(function (x) { add(x, 2); });
+    if (t) figRef(t.fig).forEach(function (x) { add(x, q._fixed != null && t.fig[0] === 'fa' ? 6 : 2); });  // 기능해부학: 문제의 그 근육 그림은 늘 붙임
     var m = String((q.ex || '') + ' ' + (q.src || '')).match(/p\.\s?(\d{3})/), pg = m ? +m[1] : 0;
     if (pg) TP.forEach(function (tt) { figRef(tt.fig).forEach(function (x) { if (x.p === pg) add(x, 5); }); });
     var refs = (String(q.q) + ' ' + String(q.ex || '')).match(/그림\s?\d+\.\d+/g) || [];
