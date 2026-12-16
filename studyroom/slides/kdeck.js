@@ -27,7 +27,7 @@
       return { id: cid, no: B.no, name: B.name, en: B.en, pages: B.pages, slides: B.slides, questions: g.qs,
         label: labelOf(B) + ' · ' + g.label, kicker: B.kicker, figId: B.figId || B.id, ansId: B.id };
     }
-    return cid === 'final' ? KIN.final : cid.indexOf('final-') === 0 ? (KIN.finals || {})[cid] : CHS.filter(function (c) { return c.id === cid; })[0];
+    return cid === 'final' ? KIN.final : cid.indexOf('final-') === 0 ? ((KIN.finals || {})[cid] || (KIN.extras || {})[cid]) : CHS.filter(function (c) { return c.id === cid; })[0];
   }
   function isFinal(id) { return String(id) === 'final' || String(id).indexOf('final-') === 0; }
   function baseOf(id) { return String(id).split('~')[0]; }
@@ -131,6 +131,7 @@
       var a = KIN.final ? [{ id: 'final', label: META.allTab || '🎯 힌트 순서', sub: META.allSub || '전체' }] : [];
       Object.keys(KIN.finals || {}).forEach(function (id) { var F = KIN.finals[id]; a.push({ id: id, label: F.tab || F.no + '장', sub: F.tabSub || F.name.replace(' 기말고사', '') }); });
       if (KIN.final) a.push({ id: 'final-rand', label: '🎲 무작위', sub: randN() + '문제' });
+      Object.keys(KIN.extras || {}).forEach(function (id) { var X = KIN.extras[id]; a.push({ id: id, label: X.tab || X.label, sub: X.tabSub || '' }); });   // 멍청이들 문제 (data/dumb.js) — 맨 밑
       return a;
     }
     return CHS.map(function (c) { return { id: c.id, label: c.no + '장', sub: c.name }; });

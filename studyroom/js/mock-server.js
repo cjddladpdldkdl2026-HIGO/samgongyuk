@@ -19,7 +19,7 @@
   };
   var SLIDE_FILES = {
     // 기능해부학 기말고사: 순환학습과 같은 문제를 임상운동학 기말고사 화면(kdeck)으로 (data/fa-final.js 가 모양을 바꿔 줌)
-    'faq-final': { kind: 'kdeck', ch: 'final', quiz: true, title: '기능해부학 기말고사', data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js', 'data/questions-prof.js', 'data/questions-core.js', 'data/fa-figs.js', 'data/terms-en.js', 'data/why.js', 'data/why-fa.js', 'data/m3d-link.js', 'data/fa-final.js'], css: 'slides/deck.css', js: 'slides/kdeck.js' },
+    'faq-final': { kind: 'kdeck', ch: 'final', quiz: true, title: '기능해부학 기말고사', data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js', 'data/questions-prof.js', 'data/questions-core.js', 'data/fa-figs.js', 'data/terms-en.js', 'data/why.js', 'data/why-fa.js', 'data/m3d-link.js', 'data/fa-final.js', 'data/dumb-fa.js', 'data/dumb.js'], css: 'slides/deck.css', js: 'slides/kdeck.js' },
     'muscle-units': { title: '기능해부학 단원별 학습', brand: '내 공부방 · 1교시 기능해부학', data: ['data/muscles.js', 'data/questions.js', 'data/questions-more.js', 'data/questions-exam.js', 'data/questions-goals.js', 'data/questions-underline.js', 'data/questions-prof.js', 'data/questions-core.js', 'data/fa-figs.js', 'data/terms-en.js', 'data/why.js', 'data/why-fa.js', 'data/m3d-link.js'], css: 'slides/slide.css', js: 'slides/slide.js' }
   };
 
@@ -44,7 +44,7 @@
   });
   // 임상운동학 (2교시): 장마다 슬라이드 1개 (주제 슬라이드 + 문제)
   var KCH = ((window.KIN || {}).chapters || []).slice().sort(function (a, b) { return a.no - b.no; });
-  var KDATA = ['data/kin-k5.js', 'data/kin-k6.js', 'data/kin-k7.js', 'data/kin-k8.js', 'data/kin-final.js', 'data/kin-figs.js', 'data/why.js', 'data/why-kin.js', 'data/m3d-link.js', 'data/qfigs-kin.js'];
+  var KDATA = ['data/kin-k5.js', 'data/kin-k6.js', 'data/kin-k7.js', 'data/kin-k8.js', 'data/kin-final.js', 'data/kin-figs.js', 'data/why.js', 'data/why-kin.js', 'data/m3d-link.js', 'data/qfigs-kin.js', 'data/dumb-kin.js', 'data/dumb.js'];
   if (KCH.length) {
     CONFIG.slides.push({ subject: '임상운동학 순환학습', key: 'kin-cycle', title: '🔁 임상운동학 순환학습', tool: 2, desc: '장 목차 → 이론 → 문제풀이, 틀리면 이론으로' });
     SLIDE_FILES['kin-cycle'] = { title: '임상운동학 순환학습', brand: '내 공부방 · 2교시 임상운동학', side: '주제 목록·진도', data: KDATA, css: 'slides/slide.css', js: 'slides/kcycle.js' };
