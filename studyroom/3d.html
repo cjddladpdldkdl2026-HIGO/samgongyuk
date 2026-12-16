@@ -112,7 +112,12 @@ async function show(r, m) {
   for (const p of m.parts) musGroup.add(new THREE.Mesh(await load(p.file), musMat));
   if ($('others').checked) for (const x of r.muscles) if (x.id !== m.id) for (const p of x.parts) otherGroup.add(new THREE.Mesh(await load(p.file), ghostMat));
   const box = new THREE.Box3().setFromObject(musGroup), sph = box.getBoundingSphere(new THREE.Sphere());
-  target.copy(sph.center); radius = sph.radius; dist = radius * 3.2;
+  target.copy(sph.center); radius = sph.radius; dist = radius * 3.4;
+  // 처음 시점: 뼈 중심 → 근육 쪽 방향에서 바라봄 (뼈 뒤에 있는 근육이 가려지지 않게)
+  const bc = new THREE.Box3().setFromObject(boneMesh).getCenter(new THREE.Vector3());
+  const dir = target.clone().sub(bc); dir.y = 0;
+  if (dir.length() > 1) theta = Math.atan2(dir.x, dir.z);
+  phi = 1.35;
   m.originPts.forEach((p) => pins.add(pin(p, 0xff1f8e)));
   m.insertionPts.forEach((p) => pins.add(pin(p, 0x13a8d6)));
   $('load').style.display = 'none';
