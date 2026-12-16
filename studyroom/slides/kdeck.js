@@ -130,7 +130,7 @@
     if (isFinal(CID)) {
       var a = KIN.final ? [{ id: 'final', label: META.allTab || '🎯 힌트 순서', sub: META.allSub || '전체' }] : [];
       Object.keys(KIN.finals || {}).forEach(function (id) { var F = KIN.finals[id]; a.push({ id: id, label: F.tab || F.no + '장', sub: F.tabSub || F.name.replace(' 기말고사', '') }); });
-      if (KIN.final) a.push({ id: 'final-rand', label: '🎲 무작위', sub: randN() + '문제' });
+      if (KIN.final && !META.noRand) a.push({ id: 'final-rand', label: '🎲 무작위', sub: randN() + '문제' });
       Object.keys(KIN.extras || {}).forEach(function (id) { var X = KIN.extras[id]; a.push({ id: id, label: X.tab || X.label, sub: X.tabSub || '' }); });   // 멍청이들 문제 (data/dumb.js) — 맨 밑
       return a;
     }
@@ -204,6 +204,7 @@
         sec: '문제', t: (k + 1) + '. ' + q.q.replace(/\s+/g, ' ').slice(0, 30), pg: q.src || '',
         html: eb((q.hint ? q.hint + ' · ' : '') + '문제 ' + (k + 1) + ' / ' + QS.length, q.src || '') +
           '<h2 class="kq-q"><span class="kq-no">' + (k + 1) + '</span>' + esc(q.q) + '</h2>' +
+          (q.clues ? '<dl class="kq-clue">' + q.clues.map(function (c) { return '<dt>' + esc(c[0]) + '</dt><dd>' + esc(c[1]) + '</dd>'; }).join('') + '</dl>' : '') +
           '<div class="kq-main"><div class="kq-left"><div class="kq" data-q="' + k + '">' + q.c.map(function (c, j) { return '<button type="button" class="kq-c" data-j="' + j + '"><span class="kq-n">' + NUMS[j] + '</span>' + esc(c) + '</button>'; }).join('') + '</div>' +
           '<div class="kq-ex" hidden></div></div><div class="kq-side" hidden></div></div>'
       });
@@ -259,6 +260,7 @@
       '<button type="button" class="tg" id="csToggle" aria-label="장 목록 접기·펴기">☰ 장</button>' +
       '<b class="t">' + esc(CNAME) + '</b><span class="cl" id="qnCur"></span><span class="sp"></span>' +
       '<button type="button" class="tg" id="qnAll" aria-label="문제 번호 한 줄·전체 보기"></button>' +
+      '<button type="button" class="tg" id="qnReset" aria-label="모든 문제 다시 풀기">↺ <span class="lbl">모든 문제 </span>다시 풀기</button>' +
       '<button type="button" class="tg" id="qnToggle" aria-label="문제 번호 접기·펴기"></button></div>' +
       '<div id="qnList">' + QS.map(function (_, k) { return '<button type="button" class="qn" data-k="' + k + '">' + (k + 1) + '</button>'; }).join('') + '<button type="button" class="qn res" data-k="res">결과</button></div></div>';
   }
@@ -269,7 +271,7 @@
   // ---------- 시험지 모드 (slides/exam.js) ----------
   var EXI = null;
   // 시험지 모드는 문제집(장·기말고사)마다 따로 기억
-  function examOn() { return QUIZ && !!(UI.exams || {})[CID] && !!window.ExamPaper; }
+  function examOn() { return QUIZ && !META.noExam && !!(UI.exams || {})[CID] && !!window.ExamPaper; }
   function setExam(id, on) { UI.exams = UI.exams || {}; if (on) UI.exams[id] = 1; else delete UI.exams[id]; delete UI.exam; saveJ(UIKEY, UI); }
   function applyExam() {
     if (EXI) { EXI.destroy(); EXI = null; }
@@ -321,7 +323,7 @@
     var head = '<div class="cs-unit"><span class="path">' + (isFinal(CID) ? '기말고사' : '문제풀이') + (CID !== base ? ' · ' + esc(labelOf(B)) : '') + '</span>' +
       '<h2>' + esc(CID !== base ? CNAME.split(' · ').slice(1).join(' · ') : labelOf(B)) + '</h2>' +
       '<span class="meta">' + QS.length + '문제 · 푼 ' + pc.done + ' · 정답 ' + pc.ok + (pc.done ? ' (' + Math.round(pc.ok / pc.done * 100) + '%)' : '') + '</span></div>';
-    var exb = window.ExamPaper ? '<button type="button" id="exToggle" class="cs-exam' + (examOn() ? '' : ' pri') + '">' + (examOn() ? '✎ 한 문제씩 풀기로' : '📝 시험지 모드로 풀기') + '</button>' : '';
+    var exb = window.ExamPaper && !META.noExam ? '<button type="button" id="exToggle" class="cs-exam' + (examOn() ? '' : ' pri') + '">' + (examOn() ? '✎ 한 문제씩 풀기로' : '📝 시험지 모드로 풀기') + '</button>' : '';
     var list = '';
     if (base === 'final-rand') {
       list = '<div class="cs-sec"><h4>무작위 문제 <span>기말고사 전체 ' + ((KIN.final || {}).questions || []).length + '문제 중</span></h4>' +
@@ -379,6 +381,14 @@
     });
     if (pick == null) { ex.hidden = true; ex.innerHTML = ''; side.hidden = true; side.innerHTML = ''; main.classList.remove('has-fig'); updNav(); updSide(); return; }
     ex.hidden = false;
+    if (q.img) {   // 근육(data/mus-quiz.js): 해설 대신 그 근육 그림
+      ex.innerHTML = '<b class="' + (pick === q.a ? 'r' : 'w') + '">' + (pick === q.a ? '⭕ 정답!' : '❌ 오답 — 정답은 ' + NUMS[q.a]) + '</b> <button type="button" class="kq-re" data-q="' + k + '">다시 풀기</button>' +
+        '<figure class="kfig kq-img"><img src="' + esc(q.img) + '" alt="' + esc(q.imgCap || '') + '"><figcaption>' + esc(q.imgCap || '') + '</figcaption></figure>';
+      side.hidden = true; side.innerHTML = ''; main.classList.remove('has-fig');
+      updNav(); updSide();
+      if (slides && slides[cur] && slides[cur].contains(box)) fitSlide(slides[cur]);
+      return;
+    }
     ex.innerHTML = '<b class="' + (pick === q.a ? 'r' : 'w') + '">' + (pick === q.a ? '⭕ 정답!' : '❌ 오답 — 정답은 ' + NUMS[q.a]) + '</b> ' + hl(q.ex || '') + (window.WHY_HTML ? WHY_HTML(q, pick) : '') + (window.M3D_LINKS ? M3D_LINKS(q) : '') +
       ' <button type="button" class="kq-re" data-q="' + k + '">다시 풀기</button>' +
       (TP.length && !q.noTheory ? ' <button type="button" class="kq-th' + (pick === q.a ? '' : ' hot') + '" data-q="' + k + '">📖 관련 이론 다시 보기</button>' : '');
@@ -484,6 +494,10 @@
     var g = e.target.closest('.kq-go'); if (g) { e.preventDefault(); show(+g.dataset.i); return; }
     if (e.target.closest('.kq-reset')) { ANS = {}; saveJ(AKEY, ANS); QS.forEach(function (_, k) { paint(k); }); show(qStart); return; }
     var qn = e.target.closest('.qn'); if (qn) { show(qn.dataset.k === 'res' ? slides.length - 1 : qStart + (+qn.dataset.k)); return; }
+    if (e.target.closest('#qnReset')) {   // 지금 문제집의 답을 모두 지우고 1번부터
+      if (!confirm('지금 문제 ' + QS.length + '개의 답을 모두 지우고 처음부터 다시 풀까요?')) return;
+      QS.forEach(function (q) { delete ANS[q.id]; }); saveJ(AKEY, ANS); QS.forEach(function (_, k) { paint(k); }); show(qStart); return;
+    }
     if (e.target.closest('#qnAll')) { UI.qall = UI.qall ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
     if (e.target.closest('#qnToggle')) { UI.qn = UI.qn ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
     if (e.target.closest('#exToggle')) { setExam(CID, !examOn()); applyExam(); return; }

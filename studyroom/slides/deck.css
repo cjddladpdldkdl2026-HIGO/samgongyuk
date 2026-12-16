@@ -317,3 +317,12 @@ body.qflow .kq-result .toc a{font-size:17px}
 .kq-ex b.r{color:#2E7D4F}.kq-ex b.w{color:#B83A2E}
 .qn.ok{background:#E3F3E8;border-color:#2E7D4F;color:#2E7D4F}
 .qn.no{background:#FBE7E4;border-color:#B83A2E;color:#B83A2E}
+
+/* 근육(3교시): 풀면 해설 대신 근육 그림 · 모든 문제 다시 풀기 버튼 */
+.kq-ex .kq-img{margin-top:12px;max-width:760px}.kq-ex .kq-img img{max-height:420px;width:100%;cursor:zoom-in;background:#000;border-radius:6px}
+body.qflow .kq-ex .kq-img img{max-height:380px}body.flow .kq-ex .kq-img img{max-height:none}
+#qnav #qnReset{color:#B83A2E;border-color:#e8c4bf}body.flow #qnReset .lbl{display:none}
+.kq-clue{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 18px;padding:14px 20px;background:#f6f8fb;border:1px solid var(--line);border-radius:10px;font-size:24px;line-height:1.5}
+.kq-clue dt{font-weight:800;color:#2b5aa8;white-space:nowrap}.kq-clue dd{margin:0}
+body.qflow .kq-clue{font-size:16px;gap:6px 14px;padding:12px 16px}body.flow .kq-clue{font-size:14.5px;gap:4px 10px;padding:10px 12px}
+body.flow .kq-ex .kq-re{font-size:14px;padding:3px 10px}

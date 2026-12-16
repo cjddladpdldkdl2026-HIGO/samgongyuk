@@ -13,7 +13,7 @@
     examDate: '2026-12-13',
     notice: '',
     // 교시 > 과목 (사이드바 "과목별 공부하기")
-    sessions: [{ session: '1교시', subjects: ['기능해부학 기말고사', '기능해부학 슬라이드', '기능해부학 순환학습'] }, { session: '2교시', subjects: ['임상운동학 기말고사', '임상운동학 슬라이드', '임상운동학 순환학습', '임상운동학 문제풀이'] }],
+    sessions: [{ session: '1교시', subjects: ['기능해부학 기말고사', '기능해부학 슬라이드', '기능해부학 순환학습'] }, { session: '2교시', subjects: ['임상운동학 기말고사', '임상운동학 슬라이드', '임상운동학 순환학습', '임상운동학 문제풀이'] }, { session: '3교시', subjects: ['근육'] }],
     // 과목 안의 슬라이드. key 로 아래 SLIDE_FILES 를 찾는다 (단원 슬라이드는 아래에서 단원마다 자동으로 붙음)
     slides: [{ subject: '기능해부학 순환학습', key: 'muscle-units', title: '🔁 기능해부학 순환학습', tool: 1, desc: '단원 목차 → 이론 → 문제풀이, 틀리면 이론으로' }]
   };
@@ -66,6 +66,9 @@
     SLIDE_FILES['kinq-' + c.id] = { kind: 'kdeck', ch: c.id, quiz: true, title: c.no + '장 ' + c.name + ' 문제', data: KDATA, css: 'slides/deck.css', js: 'slides/kdeck.js' };
     SLIDE_FILES['kin-' + c.id] = { kind: 'kdeck', ch: c.id, title: c.no + '장 ' + c.name, data: KDATA, css: 'slides/deck.css', js: 'slides/kdeck.js' };
   });
+  // 근육 (3교시): 교수님 표시 근육 16개 × 5문제, 풀면 근육 그림 (data/mus-quiz.js)
+  CONFIG.slides.push({ subject: '근육', key: 'mus-quiz', title: '💪 근육 — 16개 · 80문제', tool: 60, desc: '이는곳·닿는곳·신경지배·작용 · 근육 맞히기 · 풀면 근육 그림' });
+  SLIDE_FILES['mus-quiz'] = { kind: 'kdeck', ch: 'final', quiz: true, title: '근육', data: ['data/mus-quiz.js'], css: 'slides/deck.css', js: 'slides/kdeck.js' };
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 무시 */ } }
