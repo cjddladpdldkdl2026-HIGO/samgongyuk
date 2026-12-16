@@ -74,6 +74,7 @@
     if (m.filled && m.filled.length) right += '<p class="xs">📗 ' + m.filled.map(esc).join(' · ') + '</p>';
     var figs = (window.FA_FIGS || {})[m.id] || [];
     if (figs.length) right += '<div class="kfigs">' + figs.map(function (x) { return '<figure class="kfig"><img src="' + esc(x.src) + '" alt="' + esc(x.cap) + '"><figcaption>' + esc(x.cap) + ' <span>(교과서 ' + x.p + '쪽)</span></figcaption></figure>'; }).join('') + '</div>';
+    if (window.M3D_MUSCLE) right += M3D_MUSCLE(m.id);
     S.push({
       sec: g ? g.name : U.short || U.name, t: m.nameKo, pg: '정리 프린트',
       html: eb(g ? g.name : (U.short || U.name), '정리 프린트') + '<h2>' + esc(m.nameKo) + ' <span class="en">' + esc(m.nameEn || '') + '</span></h2>' +

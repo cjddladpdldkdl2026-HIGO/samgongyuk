@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 근육 보기</title>
+<style>
+  :root { --bg:#f6f4ef; --ink:#1d2733; --mute:#6b7580; --line:#e2ddd3; --card:#fff; --mus:#d9475f; --ori:#ff1f8e; --ins:#13a8d6; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif; }
+  .wrap { display:grid; grid-template-columns:minmax(0,1fr) 320px; height:100%; }
+  .stage { position:relative; min-height:320px; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  .hint { position:absolute; left:12px; bottom:10px; font-size:12px; color:var(--mute); background:rgba(255,255,255,.8); padding:4px 8px; border-radius:6px; }
+  .load { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--mute); }
+  aside { overflow:auto; padding:16px; border-left:1px solid var(--line); background:var(--card); }
+  h1 { font-size:22px; margin:0 0 2px; }
+  .en { color:var(--mute); font-size:13px; margin:0 0 12px; }
+  .row { margin:10px 0; font-size:14px; line-height:1.55; }
+  .row b { display:inline-block; min-width:64px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .chips button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 10px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .chips button.on { background:var(--mus); color:#fff; border-color:var(--mus); }
+  label.tg { display:flex; align-items:center; gap:6px; font-size:13px; margin-top:12px; cursor:pointer; }
+  .credit { font-size:11px; color:var(--mute); margin-top:16px; }
+  .note { font-size:12px; color:var(--mute); margin-top:6px; }
+  @media (max-width:760px) { .wrap { grid-template-columns:1fr; grid-template-rows:58vh auto; } aside { border-left:0; border-top:1px solid var(--line); } }
+</style>
+<script type="importmap">{ "imports": { "three": "./3d/three.module.js" } }</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="load" id="load">3D 모델 불러오는 중…</div>
+    <div class="hint">드래그로 돌리기 · 휠/두 손가락으로 확대·축소</div>
+  </div>
+  <aside>
+    <h1 id="name">3D 근육 보기</h1>
+    <p class="en" id="en"></p>
+    <div class="row"><span class="dot" style="background:var(--ori)"></span><b>이는곳</b> <span id="ori"></span></div>
+    <div class="row"><span class="dot" style="background:var(--ins)"></span><b>닿는곳</b> <span id="ins"></span></div>
+    <div class="row"><b>작용</b> <span id="act"></span></div>
+    <div class="row"><b>신경</b> <span id="nrv"></span></div>
+    <label class="tg"><input type="checkbox" id="others"> 같은 부위의 다른 근육도 흐리게 보기</label>
+    <div class="note">같은 부위 근육 (누르면 바뀜)</div>
+    <div class="chips" id="chips"></div>
+    <p class="credit">3D 모델: BodyParts3D © 2008 DBCLS · CC BY-SA 2.1 JP · 삼공육 「너에게 닿기를」에서 가져옴. 이는곳·닿는곳·작용·신경 글은 게임 도감 내용이라, 시험 기준은 교과서·이론 화면을 따르세요.</p>
+  </aside>
+</div>
+<script src="3d/data.js"></script>
+<script type="module">
+import * as THREE from 'three';
+const D = window.M3D_DATA, $ = (id) => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+let region = null, muscle = null;
+const want = qs.get('m'), wantKo = qs.get('ko');
+for (const r of D.regions) for (const m of r.muscles) if (m.id === want || m.ko === wantKo) { region = r; muscle = m; }
+if (!muscle) { region = D.regions[0]; muscle = region.muscles[0]; }
+
+const toThree = (v) => new THREE.Vector3(v[0], v[2], -v[1]);
+const canvas = $('cv');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setClearColor(0xf6f4ef);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 20000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb7ad9c, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4); scene.add(sun);
+const world = new THREE.Group(); scene.add(world);
+
+async function bin(url) {
+  const buf = await (await fetch(url)).arrayBuffer();
+  const [nV, nI] = new Uint32Array(buf, 0, 2);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, 8, nV * 3), 3));
+  const Idx = nV > 65535 ? Uint32Array : Uint16Array;
+  g.setIndex(new THREE.BufferAttribute(new Idx(buf, 8 + nV * 12, nI), 1));
+  g.rotateX(-Math.PI / 2);
+  g.computeVertexNormals();
+  return g;
+}
+const cache = new Map();
+const load = (f) => { if (!cache.has(f)) cache.set(f, bin('3d/' + f)); return cache.get(f); };
+
+const boneMat = new THREE.MeshStandardMaterial({ color: 0xf2e6cc, roughness: 0.75 });
+const musMat = new THREE.MeshStandardMaterial({ color: 0xd9475f, roughness: 0.5 });
+const ghostMat = new THREE.MeshStandardMaterial({ color: 0xc98a8a, roughness: 0.6, transparent: true, opacity: 0.22, depthWrite: false });
+let target = new THREE.Vector3(), radius = 100, theta = 0.6, phi = 1.25, dist = 300;
+let boneMesh = null, musGroup = new THREE.Group(), otherGroup = new THREE.Group(), pins = new THREE.Group();
+world.add(musGroup, otherGroup, pins);
+
+function pin(p, color) {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.045, 20, 16), new THREE.MeshBasicMaterial({ color, depthTest: false }));
+  s.position.copy(toThree(p)); s.renderOrder = 5; return s;
+}
+async function show(r, m) {
+  region = r; muscle = m;
+  history.replaceState(null, '', '?m=' + m.id);
+  $('name').textContent = m.ko; $('en').textContent = m.en; document.title = m.ko + ' · 3D 근육 보기';
+  $('ori').textContent = m.origins.join(', '); $('ins').textContent = m.insertions.join(', ');
+  $('act').textContent = m.action || '-'; $('nrv').textContent = m.nerve || '-';
+  $('chips').innerHTML = r.muscles.map((x) => '<button data-id="' + x.id + '"' + (x.id === m.id ? ' class="on"' : '') + '>' + x.ko + '</button>').join('');
+  $('load').style.display = 'flex';
+  if (!boneMesh || boneMesh.userData.r !== r.id) {
+    if (boneMesh) world.remove(boneMesh);
+    boneMesh = new THREE.Mesh(await load(r.bone), boneMat); boneMesh.userData.r = r.id; world.add(boneMesh);
+  }
+  musGroup.clear(); otherGroup.clear(); pins.clear();
+  for (const p of m.parts) musGroup.add(new THREE.Mesh(await load(p.file), musMat));
+  if ($('others').checked) for (const x of r.muscles) if (x.id !== m.id) for (const p of x.parts) otherGroup.add(new THREE.Mesh(await load(p.file), ghostMat));
+  const box = new THREE.Box3().setFromObject(musGroup), sph = box.getBoundingSphere(new THREE.Sphere());
+  target.copy(sph.center); radius = sph.radius; dist = radius * 3.2;
+  m.originPts.forEach((p) => pins.add(pin(p, 0xff1f8e)));
+  m.insertionPts.forEach((p) => pins.add(pin(p, 0x13a8d6)));
+  $('load').style.display = 'none';
+}
+$('chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = region.muscles.find((x) => x.id === b.dataset.id); if (m) show(region, m); });
+$('others').addEventListener('change', () => show(region, muscle));
+
+// 돌리기·확대 (마우스·터치)
+const ptrs = new Map(); let pinch = 0;
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); });
+canvas.addEventListener('pointerup', (e) => { ptrs.delete(e.pointerId); pinch = 0; });
+canvas.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); pinch = 0; });
+canvas.addEventListener('pointermove', (e) => {
+  if (!ptrs.has(e.pointerId)) return;
+  const [x0, y0] = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) dist = Math.min(radius * 12, Math.max(radius * 1.1, dist * pinch / d));
+    pinch = d; return;
+  }
+  theta -= (e.clientX - x0) * 0.008; phi = Math.min(3.0, Math.max(0.15, phi - (e.clientY - y0) * 0.008));
+});
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); dist = Math.min(radius * 12, Math.max(radius * 1.1, dist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+
+function resize() { const r = canvas.parentElement.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+window.addEventListener('resize', resize); resize();
+(function loop() {
+  requestAnimationFrame(loop);
+  const s = Math.sin(phi);
+  camera.position.set(target.x + dist * s * Math.sin(theta), target.y + dist * Math.cos(phi), target.z + dist * s * Math.cos(theta));
+  camera.lookAt(target); sun.position.copy(camera.position);
+  renderer.render(scene, camera);
+})();
+show(region, muscle).catch((err) => { $('load').textContent = '3D 모델을 불러오지 못했어요: ' + err.message; });
+</script>
+</body>
+</html>

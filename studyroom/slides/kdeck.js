@@ -94,6 +94,10 @@
   function relFigs(q) {
     var F = window.KIN_FIGS || {};
     if (!Object.keys(F).length || q.noTheory) return [];
+    var qf = (window.Q_FIGS || {})[q.orig || q.id];   // 문제별로 직접 지정한 그림(data/qfigs-kin.js)이 있으면 그것을 씀
+    if (qf) { var got = []; Object.keys(F).forEach(function (cid) { Object.keys(F[cid]).forEach(function (i) { (F[cid][i] || []).forEach(function (x) { if (qf.indexOf(x.src.replace(/^.*\//, '').replace(/\.jpg$/, '')) >= 0 && got.indexOf(x) < 0) got.push(x); }); }); });
+      got.sort(function (a, b) { return qf.indexOf(a.src.replace(/^.*\//, '').replace(/\.jpg$/, '')) - qf.indexOf(b.src.replace(/^.*\//, '').replace(/\.jpg$/, '')); });
+      if (got.length) return got.slice(0, 2); }
     var pool = [], seen = {};
     function add(x, sc) {
       if (seen[x.src]) { seen[x.src].sc += sc; return; }
@@ -279,7 +283,7 @@
         questions: QS.map(function (q, k) {
           return {
             id: q.id, q: q.q, c: q.c, a: q.a, src: q.src || '', tag: q.hint || q.sec || '',
-            exHtml: hl(q.ex || '') + (window.WHY_HTML ? WHY_HTML(q) : ''), figs: relFigs(q),
+            exHtml: hl(q.ex || '') + (window.WHY_HTML ? WHY_HTML(q) : '') + (window.M3D_LINKS ? M3D_LINKS(q) : ''), figs: relFigs(q),
             extra: TP.length && !q.noTheory ? '<button type="button" class="kq-th" data-q="' + k + '">📖 관련 이론 보기</button>' : ''
           };
         }),
@@ -369,7 +373,7 @@
     });
     if (pick == null) { ex.hidden = true; ex.innerHTML = ''; side.hidden = true; side.innerHTML = ''; main.classList.remove('has-fig'); updNav(); updSide(); return; }
     ex.hidden = false;
-    ex.innerHTML = '<b class="' + (pick === q.a ? 'r' : 'w') + '">' + (pick === q.a ? '⭕ 정답!' : '❌ 오답 — 정답은 ' + NUMS[q.a]) + '</b> ' + hl(q.ex || '') + (window.WHY_HTML ? WHY_HTML(q, pick) : '') +
+    ex.innerHTML = '<b class="' + (pick === q.a ? 'r' : 'w') + '">' + (pick === q.a ? '⭕ 정답!' : '❌ 오답 — 정답은 ' + NUMS[q.a]) + '</b> ' + hl(q.ex || '') + (window.WHY_HTML ? WHY_HTML(q, pick) : '') + (window.M3D_LINKS ? M3D_LINKS(q) : '') +
       ' <button type="button" class="kq-re" data-q="' + k + '">다시 풀기</button>' +
       (TP.length && !q.noTheory ? ' <button type="button" class="kq-th' + (pick === q.a ? '' : ' hot') + '" data-q="' + k + '">📖 관련 이론 다시 보기</button>' : '');
     var fl = relFigs(q);
