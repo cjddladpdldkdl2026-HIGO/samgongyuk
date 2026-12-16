@@ -48,9 +48,14 @@
   function drawRand() {
     var all = ((KIN.final || {}).questions || []).map(function (q) { return q.id; });
     for (var i = all.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = all[i]; all[i] = all[j]; all[j] = t; }
-    saveJ(RANDKEY, { ids: all.slice(0, RAND_N), at: Date.now() });
+    // 뉴만 기말고사처럼 힌트(묶음)가 있으면 힌트마다 1문제씩 (24힌트 → 24문제), 없으면 예전처럼 RAND_N문제
+    var byHint = {}, order = [];
+    ((KIN.final || {}).questions || []).forEach(function (q) { var h = /^힌트 \d+/.test(q.hint || '') ? q.hint : ''; if (!h) return; if (!byHint[h]) { byHint[h] = []; order.push(h); } byHint[h].push(q.id); });
+    var pick = order.length > 1 ? order.map(function (h) { var a = byHint[h]; return a[Math.floor(Math.random() * a.length)]; }) : all.slice(0, RAND_N);
+    saveJ(RANDKEY, { ids: pick, at: Date.now() });
     [PFX + 'ans.final-rand', EXPFX + 'final-rand', PFX + 'q.final-rand'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* 무시 */ } });
   }
+  function randN() { var h = {}; ((KIN.final || {}).questions || []).forEach(function (q) { if (/^힌트 \d+/.test(q.hint || '')) h[q.hint] = 1; }); var k = Object.keys(h).length; return k > 1 ? k : RAND_N; }
   function randC() {
     var F = KIN.final; if (!F) return null;
     var R = loadJ(RANDKEY); if (!R.ids || !R.ids.length) { drawRand(); R = loadJ(RANDKEY); }
@@ -125,7 +130,7 @@
     if (isFinal(CID)) {
       var a = KIN.final ? [{ id: 'final', label: META.allTab || '🎯 힌트 순서', sub: META.allSub || '전체' }] : [];
       Object.keys(KIN.finals || {}).forEach(function (id) { var F = KIN.finals[id]; a.push({ id: id, label: F.tab || F.no + '장', sub: F.tabSub || F.name.replace(' 기말고사', '') }); });
-      if (KIN.final) a.push({ id: 'final-rand', label: '🎲 무작위', sub: RAND_N + '문제' });
+      if (KIN.final) a.push({ id: 'final-rand', label: '🎲 무작위', sub: randN() + '문제' });
       return a;
     }
     return CHS.map(function (c) { return { id: c.id, label: c.no + '장', sub: c.name }; });
@@ -483,7 +488,7 @@
     if (e.target.closest('#exToggle')) { setExam(CID, !examOn()); applyExam(); return; }
     if (e.target.closest('#csToggle') || e.target.closest('#exCs')) { UI.cs = UI.cs ? 0 : 1; saveJ(UIKEY, UI); layout(); return; }
     if (e.target.closest('#csRand')) {
-      if (!confirm('무작위 ' + RAND_N + '문제를 새로 뽑을까요? 지금 무작위 문제의 답은 지워져요.')) return;
+      if (!confirm('무작위 ' + randN() + '문제를 새로 뽑을까요? 지금 무작위 문제의 답은 지워져요.')) return;
       drawRand(); load('final-rand'); return;
     }
     var ci = e.target.closest('.cs-go');
