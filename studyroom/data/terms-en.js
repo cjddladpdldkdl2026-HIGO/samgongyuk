@@ -85,27 +85,33 @@ window.PT_DATA = window.PT_DATA || {};
     ['뒤기울임', 'posterior tilt'], ['올림', 'elevation'], ['내림', 'depression'], ['돌림', 'rotation'],
     ['시상면', 'sagittal plane'], ['이마면', 'frontal plane'], ['수평면', 'horizontal plane']
   ];
-  var map = {}, keys = [];
-  TERMS.forEach(function (t) { if (!map[t[0]]) { map[t[0]] = t[1]; keys.push(t[0]); } });
-  keys.sort(function (a, b) { return b.length - a.length; });
-  var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-  var PART = '(?:이란|이다|이고|이며|에서|으로|까지|보다|의|은|는|이|가|을|를|과|와|에|로|도|만|인)?';
-  // 용어 바로 뒤에 한글 괄호가 오면 "굽힘(양쪽작용)" → "굽힘(flexion, 양쪽작용)" 처럼 합침. 영어 괄호가 이미 있으면 건드리지 않음.
-  var RE = new RegExp('(?<![가-힣])(' + keys.map(esc).join('|') + ')(?:([(])(?=[가-힣])|(?=' + PART + '(?![가-힣])(?![ ]*[(（][A-Za-z])))', 'g');
-  function ann(s) {
-    if (typeof s !== 'string') return s;
-    var seen = {}, skipUntil = -1;
-    return s.replace(RE, function (m, key, paren, off) {
-      if (off < skipUntil) return m;   // 방금 합친 한글 괄호 안은 건드리지 않음
-      if (seen[key]) return m;
-      // 영어 설명 괄호 안(예: (coccyx, …))에서는 붙이지 않음
-      var head = s.slice(0, off), lo = head.lastIndexOf('(');
-      if (lo > head.lastIndexOf(')') && /[A-Za-z]/.test(head.charAt(lo + 1))) return m;
-      seen[key] = 1;
-      if (paren) { var close = s.indexOf(')', off + key.length + 1); skipUntil = close < 0 ? s.length : close; }
-      return key + '(' + map[key] + (paren ? ', ' : ')');
-    });
+  // 용어 목록 → 붙이는 함수 (멍청이들 문제는 임상운동학 용어 data/terms-kin.js 도 더해서 씀: window.TERM_EN_MAKE)
+  function make(LIST) {
+    var map = {}, keys = [];
+    LIST.forEach(function (t) { if (!map[t[0]]) { map[t[0]] = t[1]; keys.push(t[0]); } });
+    keys.sort(function (a, b) { return b.length - a.length; });
+    var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    var PART = '(?:이란|이다|이고|이며|에서|으로|까지|보다|의|은|는|이|가|을|를|과|와|에|로|도|만|인)?';
+    // 용어 바로 뒤에 한글 괄호가 오면 "굽힘(양쪽작용)" → "굽힘(flexion, 양쪽작용)" 처럼 합침. 영어 괄호가 이미 있으면 건드리지 않음.
+    var RE = new RegExp('(?<![가-힣])(' + keys.map(esc).join('|') + ')(?:([(])(?=[가-힣])|(?=' + PART + '(?![가-힣])(?![ ]*[(（][A-Za-z])))', 'g');
+    function ann(s) {
+      if (typeof s !== 'string') return s;
+      var seen = {}, skipUntil = -1;
+      return s.replace(RE, function (m, key, paren, off) {
+        if (off < skipUntil) return m;   // 방금 합친 한글 괄호 안은 건드리지 않음
+        if (seen[key]) return m;
+        // 영어 설명 괄호 안(예: (coccyx, …))에서는 붙이지 않음
+        var head = s.slice(0, off), lo = head.lastIndexOf('(');
+        if (lo > head.lastIndexOf(')') && /[A-Za-z]/.test(head.charAt(lo + 1))) return m;
+        seen[key] = 1;
+        if (paren) { var close = s.indexOf(')', off + key.length + 1); skipUntil = close < 0 ? s.length : close; }
+        return key + '(' + map[key] + (paren ? ', ' : ')');
+      });
+    }
+    return ann;
   }
+  var ann = make(TERMS);
+  window.TERM_EN_MAKE = function (extra) { return make((extra || []).concat(TERMS)); };
   window.PT_DATA.termEn = ann;
   // 근육 정리 슬라이드 글(이는곳 · 닿는곳 · 신경 · 작용 · 특징 · 단축 · 약화 · 메모 …)에도 같은 방식으로 붙임
   var SKIP = { id: 1, name: 1, short: 1, chapter: 1, nameKo: 1, nameEn: 1, group: 1, src: 1, unit: 1 };

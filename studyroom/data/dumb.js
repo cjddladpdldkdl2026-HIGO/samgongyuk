@@ -11,6 +11,8 @@
   var W = window.Q_WHY = window.Q_WHY || {}, FIGS = window.Q_FIGS = window.Q_FIGS || {};
   // 원래 해설에서 "③은 …" 처럼 원래 보기 번호를 가리키는 문장은 뺌 (보기가 달라졌으니)
   function cleanEx(s) { return String(s || '').replace(/[^.]*[①②③④⑤][^.]*\.?/g, '').replace(/\s{2,}/g, ' ').trim(); }
+  // 용어 뒤에 (영어) — 기능해부학 용어(terms-en.js) + 임상운동학 용어(terms-kin.js)
+  var EN = window.TERM_EN_MAKE ? window.TERM_EN_MAKE(window.KIN_TERMS) : function (s) { return s; };
   var qs = [];
   K.final.questions.forEach(function (q) {
     var key = fa ? q.id : q.orig, e = D[key]; if (!e) return;
@@ -20,7 +22,7 @@
     c.splice(pos, 0, e[1]); why.splice(pos, 0, 0);
     var o = {}, k; for (k in q) o[k] = q[k];
     o.id = '멍청' + (n + 1); o.orig = 'DUMB-' + (fa ? 'fa-' : '') + key;
-    o.q = e[0]; o.c = c; o.a = pos; o.ex = cleanEx(q.ex) || q.ex;
+    o.q = EN(e[0]); o.c = c.map(EN); o.a = pos; o.ex = cleanEx(q.ex) || q.ex;
     W[o.orig] = why;
     if (FIGS[key]) FIGS[o.orig] = FIGS[key];
     qs.push(o);
