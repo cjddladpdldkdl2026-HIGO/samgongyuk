@@ -68,7 +68,7 @@
   });
   // 기능해부학 포인트 카드 (1교시): 근육마다 중요한 것만 카드 + 핵심 포인트(토마스 검사는? → …) · 목/골반/다리 (slides/cards.js)
   CONFIG.slides.push({ subject: '기능해부학 포인트 카드', key: 'fa-cards', title: '🗂 근육 포인트 카드 — 목 · 골반 · 다리', tool: 9, desc: '근육마다 이는곳·닿는곳·신경·작용 + 교수님 강조 · 핵심 포인트 · 답 가리기' });
-  SLIDE_FILES['fa-cards'] = { kind: 'cards', title: '기능해부학 포인트 카드', data: ['data/muscles.js', 'data/fa-figs.js'], css: 'slides/cards.css', js: 'slides/cards.js' };
+  SLIDE_FILES['fa-cards'] = { kind: 'cards', title: '기능해부학 포인트 카드', data: ['data/muscles.js', 'data/fa-figs.js', 'data/fa-points.js'], css: 'slides/cards.css', js: 'slides/cards.js' };
   // 근육 (3교시): 교수님 표시 근육 16개 × 5문제, 풀면 근육 그림 (data/mus-quiz.js)
   CONFIG.slides.push({ subject: '근육', key: 'mus-quiz', title: '💪 근육 — 16개 · 80문제', tool: 60, desc: '이는곳·닿는곳·신경지배·작용 · 근육 맞히기 · 풀면 근육 그림' });
   SLIDE_FILES['mus-quiz'] = { kind: 'kdeck', ch: 'final', quiz: true, title: '근육', data: ['data/mus-quiz.js'], css: 'slides/deck.css', js: 'slides/kdeck.js' };

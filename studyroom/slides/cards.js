@@ -58,14 +58,17 @@
   // 핵심 포인트 카드: 단원 정리(notes) → "토마스 검사는? → 이러이러" 모양
   function josa(w) { var c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '은' : '는'; }
   function point(u, n) {
+    if (n.q) return '<article class="pc" data-hay="' + esc((n.q + ' ' + n.items.join(' ')).toLowerCase()) + '"><h3><span class="qq">Q</span>' + esc(n.q) + '</h3>' +
+      '<div class="ans pa" tabindex="0"><ul>' + n.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></article>';
     var t = String(n.title), cut = t.search(/\s(\(|—|→)/), main = cut > 0 ? t.slice(0, cut) : t, sub = cut > 0 ? t.slice(cut).trim().replace(/^—\s*/, '') : '', lead = '';
     if (/^→/.test(sub)) { lead = sub.replace(/^→\s*/, ''); sub = ''; }   // "→ 모두 …" 는 답 쪽으로
     var hay = (t + ' ' + (n.items || []).join(' ') + ' ' + (n.tail || '')).toLowerCase();
     return '<article class="pc" data-hay="' + esc(hay) + '"><h3><span class="qq">Q</span>' + esc(main) + josa(main) + '?' + (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</h3>' +
       '<div class="ans pa" tabindex="0">' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '') + '<ul>' + (n.items || []).map(function (x) { return '<li>' + esc(plain(x)) + '</li>'; }).join('') + '</ul>' +
-      (n.tail ? '<p class="tail">' + esc(plain(n.tail)) + '</p>' : '') + '</div><span class="ut">' + esc(u.short || u.name) + '</span></article>';
+      (n.tail ? '<p class="tail">' + esc(plain(n.tail)) + '</p>' : '') + '</div></article>';
   }
-  function points(r) { var o = []; r.U.forEach(function (u) { (u.notes || []).forEach(function (n) { if (!/^시험 범위 아님/.test(n.title)) o.push(point(u, n)); }); }); return o; }
+  // 단원마다: 단원 정리(notes) + 더한 핵심 포인트(data/fa-points.js)
+  function points(u) { var o = []; (u.notes || []).forEach(function (n) { if (!/^시험 범위 아님/.test(n.title)) o.push(point(u, n)); }); ((window.FA_POINTS || {})[u.id] || []).forEach(function (n) { o.push(point(u, n)); }); return o; }
 
   var total = 0;
   UNITS.forEach(function (u) { total += u.muscles.length; });
@@ -76,14 +79,18 @@
     '<button type="button" id="hide" aria-pressed="false">🙈 답 가리기</button></div>' +
     '<nav class="units" id="units" aria-label="부위">' +
     '<button type="button" data-u="" class="u">전체 <b>' + total + '</b></button>' +
-    REG.map(function (r) { var n = 0; r.U.forEach(function (u) { n += u.muscles.length; }); return '<button type="button" data-u="' + r.id + '" class="u">' + esc(r.name) + ' <b>' + n + '</b></button>'; }).join('') +
+    REG.map(function (r) { var n = 0; r.U.forEach(function (u) { n += u.muscles.length; }); return '<span class="grp"><button type="button" data-u="' + r.id + '" class="u r">' + esc(r.name) + ' <b>' + n + '</b></button>' +
+      r.U.map(function (u) { return '<button type="button" data-u="' + u.id + '" class="u">' + esc(u.short || u.name) + ' <b>' + u.muscles.length + '</b></button>'; }).join('') + '</span>'; }).join('') +
     '</nav></header>' +
     '<p class="help" id="help">답 가리기를 켜면 답이 가려져요. 가려진 칸을 누르면 하나씩 보여요.</p>' +
     '<main id="grid">' + REG.map(function (r) {
-      var P = points(r);
       return '<section class="reg" data-u="' + r.id + '"><h2>' + esc(r.name) + ' <small>' + esc(r.sub) + '</small></h2>' +
-        (P.length ? '<h3 class="sh">🔑 핵심 포인트</h3><div class="pcs">' + P.join('') + '</div>' : '') +
-        r.U.map(function (u) { return '<div class="unit"><h3 class="sh">💪 ' + esc(u.name) + ' <small>' + u.muscles.length + '개</small></h3><div class="cards">' + u.muscles.map(function (m) { return card(u, m); }).join('') + '</div></div>'; }).join('') +
+        r.U.map(function (u, k) {
+          var P = points(u);
+          return '<div class="unit" data-u="' + u.id + '"><h3 class="un">' + (UNITS.indexOf(u) + 1) + '. ' + esc(u.name) + ' <small>근육 ' + u.muscles.length + '개 · 포인트 ' + P.length + '개</small></h3>' +
+            (P.length ? '<h4 class="sh">🔑 핵심 포인트</h4><div class="pcs">' + P.join('') + '</div>' : '') +
+            '<h4 class="sh">💪 근육 카드</h4><div class="cards">' + u.muscles.map(function (m) { return card(u, m); }).join('') + '</div></div>';
+        }).join('') +
         '</section>';
     }).join('') + '<p class="none" id="none" hidden>찾는 근육이 없어요.</p></main>' +
     '<div id="zoom" hidden><img alt=""><button type="button" aria-label="닫기">✕</button></div>';
@@ -91,15 +98,16 @@
   var $ = function (id) { return document.getElementById(id); };
   function apply() {
     var u = UI.u || '', q = ($('q').value || '').trim().toLowerCase(), n = 0;
-    if (u && !REG.some(function (r) { return r.id === u; })) u = UI.u = '';
+    if (u && !REG.some(function (r) { return r.id === u; }) && !UNITS.some(function (x) { return x.id === u; })) u = UI.u = '';
     [].forEach.call(document.querySelectorAll('#units .u'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.u === u)); });
     [].forEach.call(document.querySelectorAll('.reg'), function (sec) {
-      var on = !u || sec.dataset.u === u, shown = 0;
+      var shown = 0;
       [].forEach.call(sec.querySelectorAll('.mc, .pc'), function (c) {
+        var uu = c.closest('.unit').dataset.u, on = !u || sec.dataset.u === u || uu === u;
         var ok = on && (!q || c.dataset.hay.indexOf(q) >= 0);
         c.hidden = !ok; if (ok && c.classList.contains('mc')) n++; if (ok) shown++;
       });
-      [].forEach.call(sec.querySelectorAll('.pcs, .unit'), function (b) { var any = b.querySelector('.mc:not([hidden]), .pc:not([hidden])'); b.hidden = !any; var h = b.previousElementSibling; if (b.classList.contains('pcs') && h) h.hidden = !any; });
+      [].forEach.call(sec.querySelectorAll('.pcs, .cards, .unit'), function (b) { var any = b.querySelector('.mc:not([hidden]), .pc:not([hidden])'); b.hidden = !any; var h = b.previousElementSibling; if (!b.classList.contains('unit') && h) h.hidden = !any; });
       sec.hidden = !shown;
     });
     $('cnt').textContent = n + '개';

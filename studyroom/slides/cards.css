@@ -9,8 +9,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',s
 #q{flex:1 1 200px;min-width:0;padding:8px 12px;border-radius:8px;border:0;font:inherit}
 #hide{padding:8px 12px;border-radius:8px;border:1px solid #6f8bbf;background:#2a4a85;color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
 #hide[aria-pressed="true"]{background:#ffd77a;color:#1d2433;border-color:#ffd77a;font-weight:700}
-.units{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.units{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .units .u{flex:none;border:1px solid #6f8bbf;background:transparent;color:#e7eefb;border-radius:999px;padding:5px 14px;font:inherit;font-size:14px;cursor:pointer}
+.units .grp{display:flex;flex-wrap:wrap;gap:4px;padding-left:6px;border-left:1px solid #46639a}
+.units .u.r{font-weight:700;border-color:#c6d3ea}
 .units .u b{font-weight:500;opacity:.75;font-size:12px}
 .units .u[aria-pressed="true"]{background:#fff;color:var(--navy);font-weight:700;border-color:#fff}
 .help{margin:10px 16px 0;color:var(--ink2);font-size:13px}
@@ -18,6 +20,8 @@ body:not(.hide) .help{display:none}
 main{padding:6px 16px 40px;max-width:1400px;margin:0 auto}
 .reg>h2{font-size:22px;margin:22px 0 4px;color:var(--navy);border-bottom:3px solid var(--navy);padding-bottom:4px}
 .reg>h2 small{font-size:13px;color:var(--mute);font-weight:500;margin-left:6px}
+h3.un{font-size:18px;margin:18px 0 2px;color:var(--ink)}h3.un small{font-size:12px;color:var(--mute);font-weight:500;margin-left:4px}
+h4.sh{font-size:14px;margin:10px 0 6px;color:var(--ink2)}
 h3.sh{font-size:16px;margin:16px 0 8px;color:var(--ink2)}h3.sh small{color:var(--mute);font-weight:500;font-size:12px}
 .cards,.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 [hidden]{display:none!important}
@@ -60,5 +64,5 @@ body.hide .pa{min-height:2.4em}
 #zoom{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px}
 #zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}
 #zoom button{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;font-size:18px;cursor:pointer}
-@media (max-width:520px){.cards,.pcs{grid-template-columns:1fr}.top h1{font-size:18px}}
+@media (max-width:520px){.top{position:static}.units .u{padding:4px 10px;font-size:13px}.cards,.pcs{grid-template-columns:1fr}.top h1{font-size:18px}}
 @media print{.top{position:static}.tools,.units,.help{display:none}.mc,.pc{break-inside:avoid}}
