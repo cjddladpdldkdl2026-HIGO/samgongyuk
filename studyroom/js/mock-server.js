@@ -13,7 +13,7 @@
     examDate: '2026-12-13',
     notice: '',
     // 교시 > 과목 (사이드바 "과목별 공부하기")
-    sessions: [{ session: '1교시', subjects: ['기능해부학 기말고사', '기능해부학 슬라이드', '기능해부학 순환학습'] }, { session: '2교시', subjects: ['임상운동학 기말고사', '임상운동학 슬라이드', '임상운동학 순환학습', '임상운동학 문제풀이'] }, { session: '3교시', subjects: ['근육'] }],
+    sessions: [{ session: '1교시', subjects: ['기능해부학 기말고사', '기능해부학 포인트 카드', '기능해부학 슬라이드', '기능해부학 순환학습'] }, { session: '2교시', subjects: ['임상운동학 기말고사', '임상운동학 슬라이드', '임상운동학 순환학습', '임상운동학 문제풀이'] }, { session: '3교시', subjects: ['근육'] }],
     // 과목 안의 슬라이드. key 로 아래 SLIDE_FILES 를 찾는다 (단원 슬라이드는 아래에서 단원마다 자동으로 붙음)
     slides: [{ subject: '기능해부학 순환학습', key: 'muscle-units', title: '🔁 기능해부학 순환학습', tool: 1, desc: '단원 목차 → 이론 → 문제풀이, 틀리면 이론으로' }]
   };
@@ -66,6 +66,9 @@
     SLIDE_FILES['kinq-' + c.id] = { kind: 'kdeck', ch: c.id, quiz: true, title: c.no + '장 ' + c.name + ' 문제', data: KDATA, css: 'slides/deck.css', js: 'slides/kdeck.js' };
     SLIDE_FILES['kin-' + c.id] = { kind: 'kdeck', ch: c.id, title: c.no + '장 ' + c.name, data: KDATA, css: 'slides/deck.css', js: 'slides/kdeck.js' };
   });
+  // 기능해부학 포인트 카드 (1교시): 근육마다 중요한 것만 카드 + 핵심 포인트(토마스 검사는? → …) · 목/골반/다리 (slides/cards.js)
+  CONFIG.slides.push({ subject: '기능해부학 포인트 카드', key: 'fa-cards', title: '🗂 근육 포인트 카드 — 목 · 골반 · 다리', tool: 9, desc: '근육마다 이는곳·닿는곳·신경·작용 + 교수님 강조 · 핵심 포인트 · 답 가리기' });
+  SLIDE_FILES['fa-cards'] = { kind: 'cards', title: '기능해부학 포인트 카드', data: ['data/muscles.js', 'data/fa-figs.js'], css: 'slides/cards.css', js: 'slides/cards.js' };
   // 근육 (3교시): 교수님 표시 근육 16개 × 5문제, 풀면 근육 그림 (data/mus-quiz.js)
   CONFIG.slides.push({ subject: '근육', key: 'mus-quiz', title: '💪 근육 — 16개 · 80문제', tool: 60, desc: '이는곳·닿는곳·신경지배·작용 · 근육 맞히기 · 풀면 근육 그림' });
   SLIDE_FILES['mus-quiz'] = { kind: 'kdeck', ch: 'final', quiz: true, title: '근육', data: ['data/mus-quiz.js'], css: 'slides/deck.css', js: 'slides/kdeck.js' };
@@ -94,6 +97,14 @@
         f.data.map(function (d) { return '<script src="' + abs(d) + '"></scr' + 'ipt>'; }).join('') +
         '<script>window.KIN_CH=' + JSON.stringify(f.ch) + ';window.KIN_QUIZ=' + (f.quiz ? 'true' : 'false') + ';</scr' + 'ipt>' +
         '<script src="' + abs('slides/exam.js') + '"></scr' + 'ipt>' +
+        '<script src="' + abs(f.js) + '"></scr' + 'ipt></body></html>';
+    }
+    if (f.kind === 'cards') {
+      return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><base href="' + abs('./') + '"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+        '<title>' + f.title + '</title>' +
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">' +
+        '<link rel="stylesheet" href="' + abs(f.css) + '"></head><body>' +
+        f.data.map(function (d) { return '<script src="' + abs(d) + '"></scr' + 'ipt>'; }).join('') +
         '<script src="' + abs(f.js) + '"></scr' + 'ipt></body></html>';
     }
     if (f.kind === 'deck') {
