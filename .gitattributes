@@ -1,0 +1,2 @@
+# 훅 프로그램(.sh)은 Windows 에서도 LF 줄바꿈으로 받아야 Git Bash 가 실행할 수 있어요
+*.sh text eol=lf
