@@ -8,6 +8,7 @@
 /*.bat
 .claude/*
 !.claude/settings.json
+!.claude/hooks/
 
 # 원본 그림(작업용)은 올리지 않아요
 /*.jpg
